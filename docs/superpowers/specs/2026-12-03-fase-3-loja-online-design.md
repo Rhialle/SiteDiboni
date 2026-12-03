@@ -1,0 +1,219 @@
+# Fase 3: Loja online e retirada
+
+- **Data:** 2026-12-03
+- **Situação:** aprovada em 2026-12-03
+- **Visão geral do projeto:** [README](../../../README.md) · **Base:** [fase 1](2026-10-21-fase-1-base-design.md) e [fase 2](2026-11-22-fase-2-balcao-design.md)
+- **Telas:** arquivo do Figma "Di Boni — Loja online" (https://www.figma.com/design/UBMibXJYe77Tot5i0ab5Gs)
+
+## 1. Objetivo
+
+Abrir a Di Boni na internet: o cliente vê os produtos, escolhe, paga no site (Pix ou cartão) e retira na loja. O site usa **o mesmo estoque do balcão**, então o que aparece como disponível existe na prateleira. O site também é a vitrine da loja: quem não conhece a Di Boni encontra os produtos pelo Google e pelo Instagram.
+
+## 2. Para quem e por quê (conversa com o usuário)
+
+- **Os três públicos:** quem já compra na loja (monta o pedido em casa e só passa para pegar), cliente novo (acha a loja pelo Google ou por indicação) e a vitrine em si (mostrar o que a loja tem).
+- **A loja não entrega.** Todo pedido é retirado no balcão.
+- **Pagamento antecipado:** o cliente paga no site, antes de retirar.
+- A maquininha da loja é **Sipag (Sicoob)**. A Sicoob não oferece de forma clara cobrança online ligada a um site; por isso o site recebe por uma **empresa de pagamento online**.
+
+## 3. Decisões do usuário
+
+| Decisão | Quando |
+|---|---|
+| O site serve aos três públicos: cliente da loja, cliente novo e vitrine ("os três") | conversa da fase 3, nov./2026 |
+| Pagamento **antecipado** no site | conversa da fase 3 |
+| Receber por uma **empresa de pagamento online** (caminho 2), e não pelo Pix direto da Sicoob | conversa da fase 3 |
+| O fluxo da retirada proposto pelo Claude (seção 7.3), incluindo e-mails, botões Pronto e Retirado, atraso de 7 dias e devolução só por decisão do administrador ("gostei, vamos fazer isso") | conversa da fase 3 |
+| Granel no site em **porções fixas** | conversa da fase 3 |
+| **Caminho 1**: o site dentro do mesmo sistema e do mesmo banco | conversa da fase 3 |
+| Site **muito bonito**, com estudo de cores e de design; telas desenhadas **no Figma**, sem maquetes em HTML | 2026-11-29 |
+| Preço das porções de granel **digitado à mão** | 2026-12-03 |
+| Direção visual: mistura de **"Balões"** (topo roxo, produtos em balões) com **"Vitrine com etiqueta"** (preço numa etiqueta, como na prateleira) | 2026-11-29 |
+
+As escolhas do Claude que o usuário não corrigiu estão marcadas "(escolha do Claude)" no texto, e a lista está na seção 13.
+
+## 4. Partes da fase 3
+
+| Parte | Entrega |
+|---|---|
+| **3.1 Vitrine** | página inicial, seções, busca, página do produto, disponível e esgotado, validade mínima, preparação para o Google. Ainda sem sacola nem compra. |
+| **3.2 Sacola e pagamento** | sacola, dados do cliente sem conta, Mercado Pago em modo de teste (Pix e cartão), estoque saindo no pagamento, telas de pedido pago, pagamento não aprovado e esperando o Pix |
+| **3.3 Pedidos e retirada** | tela Pedidos no painel e avisos no Início, separar, Pronto para retirar, Retirado, atrasados, cancelar e devolver, devolução automática, e-mails, página "Acompanhar pedido" |
+| **3.4 Abrir ao público** | política de privacidade, endereço próprio do site, conta real no Mercado Pago, banco de produção, liberar o Google |
+
+Cada parte tem o seu plano. Esta especificação detalha a **3.1**. As partes 3.2 a 3.4 trazem as regras já decididas (seção 7) e ganham os detalhes antes do plano de cada uma.
+
+## 5. Fora da fase 3
+
+| Fica para depois | Onde |
+|---|---|
+| Entrega em casa | não previsto |
+| Conta de cliente com senha, histórico de compras | não previsto (o cliente acompanha pelo link do e-mail) |
+| Aviso automático por WhatsApp | depois; cobra por mensagem e exige cadastro na Meta |
+| Nota fiscal das vendas do site | depende do contador (pendência da fase 1); fase 4 ou antes |
+| Preço diferente por tipo de cliente | não previsto, salvo pedido da loja |
+| Pix direto pela Sicoob | segunda forma de pagamento, se a cooperativa oferecer com taxa melhor |
+| Cupom de desconto, frete, avaliações de clientes | não previsto |
+
+## 6. Caminhos considerados
+
+1. **Escolhido (pelo usuário): o site dentro do mesmo sistema.** As páginas públicas ficam no mesmo projeto Next.js e no mesmo banco do painel. O estoque é um só de verdade: a compra do site usa as mesmas regras de banco que já impedem vender a mesma unidade duas vezes no balcão (trava de saldos, estoque nunca negativo). Uma publicação só na Vercel, sem custo novo. Troca: o painel e o site dividem o mesmo projeto, então uma falha numa publicação afeta os dois.
+2. **Um site separado, ligado ao mesmo banco.** Isola o público do painel, mas duplica produtos, preços e estoque em código, e são dois projetos para publicar e manter.
+3. **Plataforma pronta (Nuvemshop, Shopify) sincronizada com o nosso estoque.** Vitrine bonita rápido, mas tem mensalidade e o estoque passa a existir em dois lugares; um atraso na sincronização vende o que acabou, contra o princípio do projeto.
+
+## 7. Regras da fase inteira
+
+### 7.1 Um estoque só
+
+- **G1.** O site mostra e vende o estoque do sistema, o mesmo do balcão. Não há estoque separado nem reserva para o site.
+- **G2.** O site nunca mostra a quantidade exata em estoque, só **Tem na loja** ou **Esgotado** (escolha do Claude: o número muda a cada venda do balcão e expõe o volume da loja).
+
+### 7.2 Pagamento (3.2)
+
+- **G3.** Empresa de pagamento: **Mercado Pago** (escolha do Claude: muitos clientes já têm conta e confiam nele, recebe Pix e cartão, tem modo de teste gratuito). O cartão é digitado na página do Mercado Pago: o site nunca vê nem guarda o número do cartão.
+- **G4.** Pix e cartão de crédito. A construção e os testes usam o **modo de teste** do Mercado Pago; a conta real só entra na 3.4.
+- **G5.** Antes de mandar o cliente ao pagamento, o site **confere o estoque**. Se dois clientes disputarem a última unidade, o pagamento que chegar depois é **devolvido automaticamente**, com o e-mail "Não deu para separar" (o valor inteiro do pedido). O estoque nunca fica negativo.
+- **G6.** Os produtos **saem do estoque na hora em que o pagamento é aprovado**, como uma venda.
+
+### 7.3 Pedidos e retirada (3.3)
+
+- **G7.** Pedido pago aparece na tela nova **Pedidos** do painel e no **Início**.
+- **G8.** E-mail ao cliente quando o pagamento é aprovado e quando o pedido fica pronto.
+- **G9.** A equipe separa e marca **Pronto para retirar**; no balcão, confere o número e o nome e marca **Retirado**.
+- **G10.** Depois de **7 dias** pronto e não retirado, o pedido fica **Atrasado** para o administrador. **Cancelar e devolver** é sempre decisão do administrador: a devolução sai pelo Mercado Pago e os produtos voltam ao estoque. Nada é cancelado sozinho (a única devolução automática é a da regra G5).
+- **G11.** Página **Acompanhar pedido** sem senha, pelo link do e-mail ou pelo número do pedido com o e-mail da compra.
+
+### 7.4 Cliente e dados pessoais (3.2 e 3.4)
+
+- **G12.** Sem conta e sem senha. Na compra, o cliente informa **nome, e-mail, celular e CPF** (o Mercado Pago pede o CPF) (escolha do Claude).
+- **G13.** Pela LGPD, o site guarda só o necessário para o pedido e tem a página **Política de privacidade**, com aceite na compra.
+- **G14.** Dados reais de clientes só no banco de produção. O site só abre ao público com o banco de produção (3.4).
+
+### 7.5 Visual
+
+- **G15.** As telas do Figma são a referência visual: cores da marca com papel fixo (uva no topo, sol só na ação principal, magenta em pôr na sacola, tinta no texto e nos preços, menta só nas boas notícias), títulos em **Bagel Fat One**, o resto em **Rubik**, preço em etiqueta.
+- **G16.** Texto sobre o verde menta é sempre escuro (tinta): branco no menta não passa no contraste.
+- **G17.** Celular primeiro: botões e campos com pelo menos 44 px, ação principal fixa embaixo da tela no celular.
+
+## 8. Regras da 3.1 Vitrine
+
+### 8.1 Endereços
+
+- **V1.** O site ocupa o endereço raiz. Hoje `/` manda para `/entrar`; passa a ser a página inicial da loja. O painel continua nos endereços de hoje (`/inicio`, `/balcao`, `/produtos`…) e a equipe entra por `/entrar`.
+- **V2.** Páginas da 3.1 (nomes finais ficam para quem constrói, desde que não colidam com o painel):
+  - página inicial: `/`;
+  - seção: `/secao/<nome-da-categoria>` e subcategorias dentro dela;
+  - produto: `/produto/<nome-do-produto>-<identificador curto>` (escolha do Claude: legível para o Google e estável se o nome mudar, porque o identificador é que manda);
+  - busca: `/busca?q=…`.
+
+### 8.2 O que aparece
+
+- **V3.** Aparecem só os produtos **ativos** (situação `ativo` em `produtos_com_situacao`: categoria, foto, NCM e uma variação ativa com forma de venda ativa). Incompleto ou inativo não aparece.
+- **V4.** De cada produto aparecem as **variações ativas** e as **formas de venda ativas que não são granel pesado na hora** (`peso_variavel = false`). O granel entra pelas porções fixas cadastradas como formas (ex.: "Porção de 100 g", fator 100).
+- **V4a. Cadastro das porções (entra na 3.1).** Hoje a ficha do produto vendido por peso só edita o "Granel" (preço do kg). A 3.1 acrescenta, na mesma ficha, as **porções**: nome, gramas e preço, ativar e desativar. O **preço da porção é digitado à mão** (decisão do usuário, 2026-12-03): a loja arredonda e pode cobrar a embalagem; quando o preço do kg muda, a ficha lembra de conferir as porções. A porção é uma forma de venda comum, então aparece também no balcão, onde a funcionária pode vender a porção já embalada ou pesar no granel como hoje (escolha do Claude: não precisa de marcação "só no site").
+- **V5.** **Seções** são as categorias de primeiro nível, na ordem do cadastro; as **subcategorias** são as filhas. Seção sem nenhum produto ativo não aparece.
+
+### 8.3 Disponível e esgotado
+
+- **V6.** Uma forma de venda está **disponível** quando o saldo vendável da variação é pelo menos o fator da forma (ex.: Pacote com 100 precisa de 100 unidades; Porção de 250 g precisa de 250 g).
+- **V7.** **Saldo vendável:** a soma dos saldos dos lotes da variação. No produto que controla validade, só contam os lotes com validade a pelo menos **N dias** de hoje, com N em Configurações, **30** de padrão (validade mínima para venda online). Lote vencido ou perto de vencer continua no balcão, que tem as regras dele.
+- **V8.** Variação sem nenhuma forma disponível fica **Esgotada**; produto com todas as variações esgotadas fica **Esgotado**. Esgotado **continua aparecendo**, apagado e sem ação de compra, para o cliente saber que a loja trabalha com ele e para o Google.
+- **V8a. De que lote sai a venda do site (3.2).** A venda do site tira do estoque pelo vencimento, como o balcão, mas **só dos lotes que contam para o site** (V7). Assim o que o site disse que tinha é o que sai, e o cliente nunca leva produto perto de vencer. Por isso a conta do saldo vendável da 3.1 fica num lugar só do banco, para a 3.2 usar a mesma regra ao separar os lotes (escolha do Claude).
+- **V9.** O que o site mostra de disponibilidade é sempre atual: uma venda no balcão reflete no site em segundos, não em horas, mesmo que o resto da página esteja em cache.
+
+### 8.4 Preço
+
+- **V10.** O preço de cada forma vem do cadastro. As **faixas de preço por quantidade** aparecem na página do produto como "Leve mais, pague menos" (ex.: 1 a 4 pacotes R$ 15,00 cada; 5 a 9, R$ 13,50; 10 ou mais, R$ 12,90).
+- **V11.** Em produto vendido por unidade com fator maior que 1, aparece também o preço de cada unidade ("R$ 0,15 cada forminha"). Em porções de granel, não.
+
+### 8.5 Página inicial
+
+- **V12.** Topo com marca, busca e (a partir da 3.2) sacola; faixa de confiança ("Pague com Pix ou cartão · Retire separado na loja · Avisamos por e-mail"); vitrine roxa com o lema da loja ("Tudo para sua festa em um só lugar") e produtos em balões com o preço na etiqueta; as seções; **Os mais pedidos**; "Como funciona a retirada"; "Passe na loja" (endereço, horário, Instagram); rodapé.
+- **V13.** **Os mais pedidos:** os 8 produtos disponíveis que mais saíram em vendas nos últimos 90 dias (balcão e, depois, site). Sem vendas suficientes, completa com os produtos ativos mais novos (escolha do Claude).
+- **V14.** Endereço, horário e contato da loja vêm de **Configurações** (campos novos), para a loja mudar sem programar.
+
+### 8.6 Seção (lista)
+
+- **V15.** Cabeçalho com nome e descrição da seção, subcategorias em pílulas, filtros e ordem, grade de produtos. A **descrição da seção** é um campo novo e opcional da categoria, editado na tela Categorias; sem descrição, o cabeçalho mostra só o nome e a contagem. A cor de fundo de cada seção e os desenhos do cabeçalho ficam no código, seguindo o Figma, sem cadastro (escolha do Claude).
+- **V16.** Filtros: **Só o que tem na loja** (desligado por padrão, para o esgotado aparecer, conforme V8) e as aptidões do produto (vai ao forno, para alimentos, freezer, micro-ondas), só as que existem nos produtos da seção.
+- **V17.** Ordem: mais pedidos (padrão), menor preço, maior preço, de A a Z. O preço de comparação é o da menor forma disponível.
+- **V18.** A lista carrega em blocos com **"Mostrar mais produtos"** ("Mostrando 8 de 31"), em vez de páginas numeradas. No celular, filtros e ordem abrem numa gaveta que sobe de baixo, com "Ver N produtos".
+
+### 8.7 Busca
+
+- **V19.** Procura no nome do produto, no nome da variação, no código interno e no código de barras.
+- **V20.** **Tolerante a erro de digitação** (ex.: "granuado" acha granulado) e sem diferença entre maiúsculas, minúsculas e acentos (escolha do Claude, com custo: precisa de busca por semelhança no banco).
+- **V21.** **Sugestões ao digitar:** até 3 produtos (foto, nome com o trecho digitado em destaque, preço, esgotado apagado), a seção mais provável e "Ver os N resultados". Funciona com o teclado (setas, Enter, Esc).
+- **V22.** **Sem resultado:** nunca beco sem saída. Mostra "Não achamos “…”", sugere uma palavra só, buscas parecidas (pela V20) e as seções; oferece falar com a loja; e mostra os mais pedidos.
+
+### 8.8 Página do produto
+
+- **V23.** Fotos (até 8, a primeira grande), nome, código interno, selos das aptidões, preço na etiqueta com a forma ("o pacote com 100"), faixas de preço, escolha de variação (pelos atributos, ex.: Cor) e de forma (Embalagem ou Porção), disponibilidade, quadro da retirada, descrição, medidas (comprimento, largura, altura, capacidade, quando cadastradas) e **Combina com** (as compatibilidades do cadastro).
+- **V24.** Variação ou forma esgotada aparece riscada e não pode ser escolhida.
+- **V25.** Na 3.1 a página **não tem** quantidade nem "Pôr na sacola"; eles entram na 3.2. Até lá, a área de compra mostra só a disponibilidade e o quadro da retirada.
+
+### 8.9 Google e compartilhamento
+
+- **V26.** Cada página tem título e descrição próprios, imagem para compartilhar (a foto do produto ou a vitrine) e dados de produto que o Google entende (nome, preço, disponibilidade).
+- **V27.** Mapa do site (`sitemap.xml`) com seções e produtos ativos.
+- **V28.** **Até a 3.4, o site pede ao Google para não indexar** (em todo ambiente). Abrir para o Google é um passo da 3.4, junto com o domínio próprio.
+
+### 8.10 Segurança e desempenho
+
+- **V29.** O site lê o catálogo **sem login**, mas só pelo que foi feito para ele: funções ou visões no banco que devolvem apenas os campos públicos (nome, descrição, preço, faixas, variações, fotos, aptidões, medidas, compatibilidades, disponível ou esgotado). **Custo, fornecedor, saldo exato, lote, NCM, CEST e histórico nunca saem.** As tabelas continuam fechadas para quem não está logado.
+- **V30.** As fotos vêm do bucket público `fotos-produtos` que já existe.
+- **V31.** As páginas do catálogo podem ficar em cache; a disponibilidade segue a V9.
+
+### 8.11 Modo de teste
+
+- **V32.** Com `ENTRADA_DE_TESTE=1`, o site mostra a faixa "Site de teste: os produtos e preços não são reais", e nunca é indexado.
+
+## 9. Restrições
+
+- Todo dado novo no banco nasce por migração nova; o que já está no banco de teste muda por migração nova, sem editar a antiga.
+- Telas: componente síncrono com `<Suspense>` em volta do assíncrono; textos em `src/lib/mensagens.ts`; Next.js 16 (ler `node_modules/next/dist/docs/` antes de usar uma API).
+- Dados reais da loja nunca no banco de teste; o repositório é público.
+- As fontes Bagel Fat One e Rubik servidas pelo próprio site.
+- Playwright localiza por texto, papel e rótulo; mudar texto visível exige ajustar os testes.
+
+## 10. Riscos
+
+| Risco | Como fica |
+|---|---|
+| Expor dados internos (custo, saldo) a quem não está logado | V29: acesso público só pelas funções feitas para o site, com teste de banco que confere que um visitante não lê as tabelas |
+| O site mostrar disponível o que acabou no balcão | V9 e, na compra, a conferência da G5 |
+| O Google indexar o site de teste ou antes da hora | V28 e V32 |
+| Painel e site no mesmo projeto: um erro derruba os dois | testes de tela dos dois em todo envio, como hoje |
+| Fotos reais ainda não existem | o site funciona com as fotos cadastradas; as telas do Figma usam desenhos no lugar |
+
+## 11. O que fica para quem constrói
+
+- Os nomes exatos dos endereços (V2), desde que não colidam com o painel.
+- Como montar o acesso público (V29): funções `security definer` com `grant` para o papel anônimo, ou visões; e como testar isso no pgTAP.
+- Como fazer a busca tolerante (V20): por exemplo, a extensão de semelhança do Postgres; o limite de semelhança.
+- Como separar o que fica em cache do que é sempre atual (V9, V31) com o Cache Components.
+- O desenho dos campos novos de Configurações (validade mínima do site, endereço, horário, contato) e onde ficam na tela de Configurações.
+- Como gerar o identificador curto do produto no endereço (V2).
+- Como trazer o desenho do Figma para o código (tokens de cor, componentes). As cores, as letras e as regras visuais estão na seção 7.5 e no quadro "Base da marca" do Figma; o plano do Figma (Starter) limita as chamadas do conector, então quem constrói lê as telas da 3.1 uma vez, guarda as medidas e não depende de voltar ao Figma a cada tarefa.
+
+## 12. Como saber que deu certo (3.1)
+
+- **Banco (pgTAP):** um visitante sem login não lê nenhuma tabela; as funções do site não devolvem custo nem saldo; produto incompleto ou inativo não aparece; forma granel pesada na hora não aparece; disponível e esgotado pelo fator da forma; lote com validade abaixo do mínimo não conta; mudar o mínimo em Configurações muda o resultado; busca acha com erro de digitação, sem acento e pelo código de barras.
+- **Tela (Playwright):** a página inicial mostra seções e mais pedidos; a seção filtra e ordena; a busca sugere ao digitar e trata o sem resultado; a página do produto mostra faixas, escolhas e esgotado riscado; uma venda no balcão do último item deixa o produto Esgotado no site; o site de teste mostra a faixa e não é indexado.
+- **Visual:** a página inicial, a seção, a busca e o produto conferidos contra o Figma, no computador e no celular.
+
+## 13. Escolhas do Claude, para conferir
+
+1. O site mostra só "Tem na loja" ou "Esgotado", nunca a quantidade (G2).
+2. Mercado Pago como empresa de pagamento (G3).
+3. Sem conta: nome, e-mail, celular e CPF na compra (G12).
+4. Validade mínima de 30 dias para o site, mudável em Configurações (V7).
+5. Esgotado continua visível; o filtro "Só o que tem na loja" vem desligado (V8, V16).
+6. Os mais pedidos pelas vendas dos últimos 90 dias (V13).
+7. Busca tolerante a erro de digitação (V20).
+8. Endereço do produto com nome e identificador curto (V2).
+9. Na 3.1 ainda não há sacola: a página do produto mostra só a disponibilidade (V25).
+10. Até a 3.4, nada é indexado pelo Google (V28).
+11. O cadastro das porções entra na 3.1, e a porção aparece também no balcão (V4a).
+12. A venda do site sai só dos lotes que contam para o site (V8a).
+13. A descrição da seção é um campo novo e opcional; cores e desenhos das seções ficam no código (V15).
