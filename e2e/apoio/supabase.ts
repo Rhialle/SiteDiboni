@@ -188,7 +188,7 @@ export async function criarProdutoTeste(dados: {
 
 export async function criarFormaTeste(
   variacaoId: string,
-  forma: { nome: string; fator: number; preco_centavos: number; peso_variavel?: boolean },
+  forma: { nome: string; fator: number; preco_centavos: number; peso_variavel?: boolean; porcao?: boolean },
 ): Promise<string> {
   const { data, error } = await admin
     .from("formas_venda" as never)
@@ -324,5 +324,69 @@ export async function variacaoPorCodigo(codigoInterno: string) {
 // Produto que saiu de venda (para a troca: o cliente pode devolver o que não se vende mais).
 export async function inativarProdutoTeste(produtoId: string): Promise<void> {
   const { error } = await admin.from("produtos").update({ inativo: true }).eq("id", produtoId)
+  if (error) throw error
+}
+
+// Endereço, horário e contato da loja em Configurações (fase 3.1: aparecem no site).
+export async function definirDadosDaLojaTeste(dados: { endereco?: string | null; horario?: string | null; contato?: string | null }): Promise<void> {
+  const { error } = await admin
+    .from("configuracoes")
+    .update({ loja_endereco: dados.endereco ?? null, loja_horario: dados.horario ?? null, loja_contato: dados.contato ?? null })
+    .eq("id", 1)
+  if (error) throw error
+}
+
+// Produto completo para aparecer no site (fase 3.1): NCM, categoria, foto, uma forma e estoque.
+export async function produtoNaLojaTeste(dados: {
+  nome: string
+  categoriaId: string
+  precoCentavos: number
+  estoque: number
+  usuarioId: string
+  forno?: boolean
+  alimento?: boolean
+  descricao?: string
+  variacao?: string
+  forma?: { nome: string; fator: number }
+}): Promise<{ produtoId: string; variacaoId: string; formaId: string }> {
+  const { produtoId, variacaoId } = await criarProdutoTeste({
+    nome: dados.nome,
+    categorias: [dados.categoriaId],
+    variacao: dados.variacao ? { nome: dados.variacao } : undefined,
+  })
+  const { error } = await admin
+    .from("produtos")
+    .update({ ncm: "48191000", apto_forno: dados.forno ?? false, apto_alimento: dados.alimento ?? false, descricao: dados.descricao ?? "" })
+    .eq("id", produtoId)
+  if (error) throw error
+  const formaId = await criarFormaTeste(variacaoId, {
+    nome: dados.forma?.nome ?? "Unidade",
+    fator: dados.forma?.fator ?? 1,
+    preco_centavos: dados.precoCentavos,
+  })
+  await criarFotosTeste(produtoId, 1)
+  if (dados.estoque > 0) await criarEstoqueTeste(variacaoId, { quantidade: dados.estoque, custo: 0.05, usuarioId: dados.usuarioId })
+  return { produtoId, variacaoId, formaId }
+}
+
+// Outra variação no mesmo produto (fase 3.1), com atributos (ex.: { Cor: "Rosa" }).
+export async function outraVariacaoTeste(produtoId: string, nome: string, atributos: Record<string, string>): Promise<string> {
+  const { data, error } = await admin.from("variacoes").insert({ produto_id: produtoId, nome, atributos }).select("id").single()
+  if (error) throw error
+  return data.id
+}
+
+export async function atributosDaVariacaoTeste(variacaoId: string, atributos: Record<string, string>): Promise<void> {
+  const { error } = await admin.from("variacoes").update({ atributos }).eq("id", variacaoId)
+  if (error) throw error
+}
+
+export async function compatibilidadeTeste(variacaoA: string, variacaoB: string): Promise<void> {
+  const { error } = await admin.from("compatibilidades").insert({ variacao_a_id: variacaoA, variacao_b_id: variacaoB })
+  if (error) throw error
+}
+
+export async function ncmTeste(produtoId: string): Promise<void> {
+  const { error } = await admin.from("produtos").update({ ncm: "18069000" }).eq("id", produtoId)
   if (error) throw error
 }
