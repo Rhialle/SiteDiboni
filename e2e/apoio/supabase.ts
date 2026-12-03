@@ -87,6 +87,10 @@ export async function restaurarConfiguracoes(): Promise<void> {
       dias_alerta_validade: [30, 15, 7],
       limite_desconto_percentual: 10,
       largura_cupom_mm: 80,
+      dias_validade_minima_site: 30,
+      loja_endereco: null,
+      loja_horario: null,
+      loja_contato: null,
     })
     .eq("id", 1)
   if (error) throw error

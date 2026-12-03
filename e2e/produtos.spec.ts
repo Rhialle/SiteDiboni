@@ -165,6 +165,28 @@ test("produto por peso usa preço por kg", async ({ page }) => {
   await expect(campo(page, "Preço por kg (R$)")).toHaveValue("32,00")
 })
 
+test("produto por peso ganha porções fixas e avisa para conferir quando o kg muda", async ({ page }) => {
+  const { produtoId } = await criarProdutoTeste({ nome: "Granulado", tipo_venda: "peso" })
+  await abrirFicha(page, produtoId)
+  await campo(page, "Preço por kg (R$)").fill("40,00")
+  await page.getByRole("button", { name: "Salvar preço por kg" }).click()
+  await expect(page.getByText("Alterações salvas.")).toBeVisible()
+
+  await campo(page, "Nome da porção").fill("Porção de 100 g")
+  await campo(page, "Gramas").fill("100")
+  await campo(page, "Preço da porção (R$)").fill("4,90")
+  await page.getByRole("button", { name: "Adicionar porção" }).click()
+  const porcao = page.getByRole("group", { name: "Porção de 100 g" })
+  await expect(porcao.getByText(/R\$\s4,90 · 100 g/)).toBeVisible()
+
+  await campo(page, "Preço por kg (R$)").fill("42,00")
+  await page.getByRole("button", { name: "Salvar preço por kg" }).click()
+  await expect(page.getByText("O preço do kg mudou: confira o preço das porções.")).toBeVisible()
+
+  await porcao.getByRole("button", { name: "Inativar forma" }).click()
+  await expect(porcao.getByText("(inativa)")).toBeVisible()
+})
+
 test("trocar para Por peso com forma Pacote com 100 é recusado", async ({ page }) => {
   const { produtoId, variacaoId } = await criarProdutoTeste({ nome: "Forminha" })
   await criarFormaTeste(variacaoId, { nome: "Pacote com 100", fator: 100, preco_centavos: 600 })

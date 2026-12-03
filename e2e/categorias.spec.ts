@@ -52,6 +52,17 @@ test("cria categoria e subcategoria e mostra na árvore", async ({ page }) => {
   ).toBeVisible()
 })
 
+test("a seção ganha uma descrição para o site", async ({ page }) => {
+  await criarCategoriaTeste("Confeitaria")
+  await abrirCategorias(page)
+  await page.getByRole("button", { name: "Descrição de Confeitaria" }).click()
+  await campo(page, "Descrição de Confeitaria no site").fill("Forminhas, granulados, sacos e bicos.")
+  await page.getByRole("button", { name: "Salvar descrição" }).click()
+  await page.reload()
+  await page.getByRole("button", { name: "Descrição de Confeitaria" }).click()
+  await expect(campo(page, "Descrição de Confeitaria no site")).toHaveValue("Forminhas, granulados, sacos e bicos.")
+})
+
 test("nome repetido no mesmo nível mostra a mensagem", async ({ page }) => {
   await abrirCategorias(page)
   await criarCategoria(page, "Bolos")

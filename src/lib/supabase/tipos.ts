@@ -61,14 +61,14 @@ isOneToOne: false
                   ]
                 },"categorias": {
                   Row: {
-                    "categoria_pai_id": string | null,"id": string,"nome": string,"ordem": number
+                    "categoria_pai_id": string | null,"id": string,"nome": string,"ordem": number,"descricao": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "categoria_pai_id"?: string | null,"id"?: string,"nome": string,"ordem"?: number
+                    "categoria_pai_id"?: string | null,"id"?: string,"nome": string,"ordem"?: number,"descricao"?: string
                   }
                   Update: {
-                    "categoria_pai_id"?: string | null,"id"?: string,"nome"?: string,"ordem"?: number
+                    "categoria_pai_id"?: string | null,"id"?: string,"nome"?: string,"ordem"?: number,"descricao"?: string
                   }
                   Relationships: [
                     {
@@ -107,14 +107,14 @@ isOneToOne: false
                   ]
                 },"configuracoes": {
                   Row: {
-                    "atualizado_em": string,"cnpj_loja": string | null,"dias_alerta_validade": (number)[],"id": number,"largura_cupom_mm": number,"limite_ajuste_centavos": number,"limite_desconto_percentual": number
+                    "atualizado_em": string,"cnpj_loja": string | null,"dias_alerta_validade": (number)[],"id": number,"largura_cupom_mm": number,"limite_ajuste_centavos": number,"limite_desconto_percentual": number,"dias_validade_minima_site": number,"loja_contato": string | null,"loja_endereco": string | null,"loja_horario": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "atualizado_em"?: string,"cnpj_loja"?: string | null,"dias_alerta_validade"?: (number)[],"id"?: number,"largura_cupom_mm"?: number,"limite_ajuste_centavos"?: number,"limite_desconto_percentual"?: number
+                    "atualizado_em"?: string,"cnpj_loja"?: string | null,"dias_alerta_validade"?: (number)[],"id"?: number,"largura_cupom_mm"?: number,"limite_ajuste_centavos"?: number,"limite_desconto_percentual"?: number,"dias_validade_minima_site"?: number,"loja_contato"?: string | null,"loja_endereco"?: string | null,"loja_horario"?: string | null
                   }
                   Update: {
-                    "atualizado_em"?: string,"cnpj_loja"?: string | null,"dias_alerta_validade"?: (number)[],"id"?: number,"largura_cupom_mm"?: number,"limite_ajuste_centavos"?: number,"limite_desconto_percentual"?: number
+                    "atualizado_em"?: string,"cnpj_loja"?: string | null,"dias_alerta_validade"?: (number)[],"id"?: number,"largura_cupom_mm"?: number,"limite_ajuste_centavos"?: number,"limite_desconto_percentual"?: number,"dias_validade_minima_site"?: number,"loja_contato"?: string | null,"loja_endereco"?: string | null,"loja_horario"?: string | null
                   }
                   Relationships: [
                     
@@ -175,14 +175,14 @@ isOneToOne: false
                   ]
                 },"formas_venda": {
                   Row: {
-                    "ativa": boolean,"codigo_barras": string | null,"fator": number,"id": string,"nome": string,"peso_variavel": boolean,"preco_centavos": number,"variacao_id": string
+                    "ativa": boolean,"codigo_barras": string | null,"fator": number,"id": string,"nome": string,"peso_variavel": boolean,"preco_centavos": number,"variacao_id": string,"porcao": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "ativa"?: boolean,"codigo_barras"?: string | null,"fator": number,"id"?: string,"nome": string,"peso_variavel"?: boolean,"preco_centavos": number,"variacao_id": string
+                    "ativa"?: boolean,"codigo_barras"?: string | null,"fator": number,"id"?: string,"nome": string,"peso_variavel"?: boolean,"preco_centavos": number,"variacao_id": string,"porcao"?: boolean
                   }
                   Update: {
-                    "ativa"?: boolean,"codigo_barras"?: string | null,"fator"?: number,"id"?: string,"nome"?: string,"peso_variavel"?: boolean,"preco_centavos"?: number,"variacao_id"?: string
+                    "ativa"?: boolean,"codigo_barras"?: string | null,"fator"?: number,"id"?: string,"nome"?: string,"peso_variavel"?: boolean,"preco_centavos"?: number,"variacao_id"?: string,"porcao"?: boolean
                   }
                   Relationships: [
                     {
