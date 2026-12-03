@@ -37,6 +37,16 @@
   --color-coral: var(--coral);
   --color-azul: var(--azul);
   --color-menta: var(--menta);
+  /* Loja online (fase 3.1) */
+  --color-uva-funda: #3f1466;
+  --color-sol-base: #d49c14;
+  --color-sobre-uva: #efe3fa;
+  --color-nevoa: #f6f3fc;
+  --color-rosa-confeito: #fde3f1;
+  --color-creme-sol: #fff4d6;
+  --color-ceu: #e8f4ff;
+  --color-borda-loja: #e3daf2;
+  --font-bagel: var(--font-bagel-fat-one), var(--font-rubik), system-ui, sans-serif;
   --ease-mola: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-suave: cubic-bezier(0.22, 1, 0.36, 1);
   --radius-sm: calc(var(--radius) * 0.6);
