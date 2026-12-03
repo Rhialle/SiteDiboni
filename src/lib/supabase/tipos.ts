@@ -1077,6 +1077,9 @@ isOneToOne: false
 "papel_atual":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["papel_usuario"]
                            },
+"saldo_vendavel_site":
+{ Args: { "p_variacao": string }; Returns: number
+                           },
 "preco_da_devolucao":
 { Args: { "p_forma": string,"p_quantidade": number }; Returns: {
               "preco_unitario_centavos": number,"total_centavos": number
@@ -1224,6 +1227,37 @@ isOneToOne: false
 "vendas_sem_saldo":
 { Args: Record<PropertyKey, never>; Returns: {
               "item_id": number,"numero": number,"produto": string,"quantidade_sem_saldo_base": number,"tipo_venda": Database["public"]['Enums']["tipo_venda"],"variacao": string,"vendida_em": string
+            }[]
+                           },
+"vitrine_formas":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "disponivel": boolean,"fator": number,"forma_id": string,"nome": string,"preco_centavos": number,"produto_id": string,"variacao_id": string
+            }[]
+                           },
+"vitrine_loja":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "contato": string,"endereco": string,"horario": string
+            }[]
+                           },
+"vitrine_normalizar":
+{ Args: { "p_texto": string }; Returns: string
+                           },
+"vitrine_parecidos":
+{ Args: { "p_termo": string }; Returns: {
+              "termo": string
+            }[]
+                           },
+"vitrine_produto":
+{ Args: { "p_prefixo": string }; Returns: Json
+                           },
+"vitrine_produtos":
+{ Args: { "p_aptidoes"?: string[],"p_deslocamento"?: number,"p_limite"?: number,"p_ordem"?: string,"p_secao"?: string,"p_so_disponiveis"?: boolean,"p_termo"?: string }; Returns: {
+              "detalhe": string,"disponivel": boolean,"foto": string,"id": string,"nome": string,"prefixo": string,"preco_centavos": number,"total": number
+            }[]
+                           },
+"vitrine_secoes":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "descricao": string,"id": string,"nome": string,"ordem": number,"pai_id": string,"prefixo": string,"produtos": number
             }[]
                            }
           }
