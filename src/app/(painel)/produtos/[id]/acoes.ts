@@ -263,6 +263,38 @@ export async function salvarPrecoPorKg(
         preco_centavos: preco,
         peso_variavel: true,
       })
+  if (error) return concluir(produtoId, error)
+  // Porção tem preço próprio, digitado à mão: lembrar de conferir quando o kg muda.
+  const { count } = await supabase
+    .from("formas_venda")
+    .select("id", { count: "exact", head: true })
+    .eq("variacao_id", variacaoId)
+    .eq("porcao", true)
+    .eq("ativa", true)
+  return concluir(produtoId, null, count ? MENSAGENS.conferirPorcoes : MENSAGENS.salvo)
+}
+
+// Porção fixa de granel (fase 3.1): nome, gramas e preço digitado à mão.
+export async function salvarPorcao(
+  produtoId: string,
+  variacaoId: string,
+  _estado: EstadoFicha,
+  formData: FormData,
+): Promise<EstadoFicha> {
+  await exigirAdministrador()
+  const gramas = inteiroOpcional(texto(formData, "gramas"), 1)
+  if (!gramas) return falha(MENSAGENS.quantidadeInvalida)
+  const preco = centavos(texto(formData, "preco"))
+  if (preco === null) return falha(MENSAGENS.precoInvalido)
+
+  const supabase = await criarClienteServidor()
+  const { error } = await supabase.from("formas_venda").insert({
+    variacao_id: variacaoId,
+    nome: texto(formData, "nome"),
+    fator: gramas,
+    preco_centavos: preco,
+    porcao: true,
+  })
   return concluir(produtoId, error)
 }
 

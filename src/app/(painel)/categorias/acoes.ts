@@ -70,3 +70,11 @@ export async function apagarMaterial(id: string): Promise<ResultadoCategoria> {
   const { error } = await supabase.from("etiquetas").delete().eq("id", id)
   return concluir(error)
 }
+
+// Descrição da seção no site (fase 3.1): até 300 caracteres.
+export async function salvarDescricaoCategoria(id: string, descricao: string): Promise<ResultadoCategoria> {
+  await exigirAdministrador()
+  const supabase = await criarClienteServidor()
+  const { error } = await supabase.from("categorias").update({ descricao: descricao.trim() }).eq("id", id)
+  return concluir(error)
+}

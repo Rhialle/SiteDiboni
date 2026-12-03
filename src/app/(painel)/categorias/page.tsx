@@ -24,7 +24,7 @@ async function Categorias() {
   const [, { data: categorias, error: erroCategorias }, { data: materiais, error: erroMateriais }] =
     await Promise.all([
       exigirAdministrador(),
-      supabase.from("categorias").select("id, nome, categoria_pai_id, ordem"),
+      supabase.from("categorias").select("id, nome, categoria_pai_id, ordem, descricao"),
       supabase.from("etiquetas").select("id, nome").order("nome"),
     ])
   if (erroCategorias) throw erroCategorias

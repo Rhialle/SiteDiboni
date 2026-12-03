@@ -26,7 +26,9 @@ async function Configuracoes() {
     exigirAdministrador(),
     supabase
       .from("configuracoes")
-      .select("cnpj_loja, limite_ajuste_centavos, dias_alerta_validade, limite_desconto_percentual, largura_cupom_mm")
+      .select(
+        "cnpj_loja, limite_ajuste_centavos, dias_alerta_validade, limite_desconto_percentual, largura_cupom_mm, dias_validade_minima_site, loja_endereco, loja_horario, loja_contato",
+      )
       .eq("id", 1)
       .single(),
   ])
@@ -46,6 +48,10 @@ async function Configuracoes() {
             dias: formatarDiasDeAlerta(configuracoes.dias_alerta_validade),
             desconto: String(configuracoes.limite_desconto_percentual),
             cupom: String(configuracoes.largura_cupom_mm),
+            validadeSite: String(configuracoes.dias_validade_minima_site),
+            endereco: configuracoes.loja_endereco ?? "",
+            horario: configuracoes.loja_horario ?? "",
+            contato: configuracoes.loja_contato ?? "",
           }}
           limiteAtual={formatarMoeda(configuracoes.limite_ajuste_centavos)}
         />
