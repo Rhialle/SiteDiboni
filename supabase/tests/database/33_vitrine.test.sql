@@ -60,13 +60,23 @@ create function pg_temp.disp(p_codigo text, p_forma text) returns boolean langua
   where f ->> 'nome' = p_forma
 $$;
 
--- O visitante (anon) não lê as tabelas; lê as funções.
+-- O visitante (anon) não lê as tabelas (o banco recusa ou não devolve nada); lê as funções.
+create function pg_temp.visitante_nao_le(p_tabela text) returns boolean language plpgsql as $$
+declare
+  n bigint;
+begin
+  execute format('select count(*) from public.%I', p_tabela) into n;
+  return n = 0;
+exception when insufficient_privilege then
+  return true;
+end;
+$$;
 set local role anon;
-select is((select count(*) from produtos), 0::bigint, 'visitante não lê produtos');
-select is((select count(*) from saldos), 0::bigint, 'visitante não lê saldos');
-select is((select count(*) from lotes), 0::bigint, 'visitante não lê lotes');
-select is((select count(*) from movimentacoes_custos), 0::bigint, 'visitante não lê custos');
-select is((select count(*) from configuracoes), 0::bigint, 'visitante não lê configurações');
+select ok(pg_temp.visitante_nao_le('produtos'), 'visitante não lê produtos');
+select ok(pg_temp.visitante_nao_le('saldos'), 'visitante não lê saldos');
+select ok(pg_temp.visitante_nao_le('lotes'), 'visitante não lê lotes');
+select ok(pg_temp.visitante_nao_le('movimentacoes_custos'), 'visitante não lê custos');
+select ok(pg_temp.visitante_nao_le('configuracoes'), 'visitante não lê configurações');
 select isnt_empty('select * from vitrine_secoes()', 'visitante lê as seções do site');
 reset role;
 
