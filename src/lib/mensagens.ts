@@ -138,6 +138,19 @@ export const MENSAGENS = {
   balcaoSemConexao: "Sem conexão com o sistema: confira a internet e clique em Concluir venda de novo. A venda não sai em dobro.",
   balcaoSemSaldo: "Sem saldo no sistema: a venda passa e o produto vai para a lista do administrador conferir.",
   balcaoSoVencido: "O estoque deste produto no sistema está vencido. Confira a validade na embalagem.",
+  // Loja online (fase 3.2): sacola, dados e pagamento.
+  sacolaVazia: "A sacola está vazia.",
+  quantidadeSite: "Informe uma quantidade de 1 a 999.",
+  precosMudaram: "Os preços mudaram: confira a sacola.",
+  faltaProduto: "Falta produto: confira a sacola.",
+  nomeRetirada: "Informe o nome de quem vai retirar.",
+  emailSemArroba: "Confira o e-mail: falta o @.",
+  emailInvalido: "Confira o e-mail.",
+  celularComDdd: "Informe o celular com DDD.",
+  cpfInvalido: "Confira o CPF.",
+  aceitePolitica: "Para continuar, aceite a política de privacidade.",
+  pagamentoDesligado: "O pagamento online ainda não está ligado.",
+  pagamentoFalhou: "Não deu para abrir o pagamento agora. Tente de novo.",
 } as const
 
 export function mensagemConviteEnviado(email: string): string {

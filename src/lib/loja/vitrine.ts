@@ -234,3 +234,41 @@ export async function aptidoesDaSecao(secaoId: string): Promise<Aptidao[]> {
   if (error) throw error
   return (data ?? []) as Aptidao[]
 }
+
+// A sacola cotada no banco (S2 a S4): preço pela faixa, dica da faixa seguinte e a situação da linha.
+export type SituacaoLinha = "ok" | "fora" | "esgotado" | "sem_quantidade"
+
+export type LinhaSacola = {
+  formaId: string
+  endereco: string | null
+  nome: string | null
+  detalhe: string | null
+  foto: string | null
+  quantidade: number
+  precoUnitarioCentavos: number | null
+  totalCentavos: number | null
+  proximaQuantidade: number | null
+  proximoPrecoCentavos: number | null
+  situacao: SituacaoLinha
+}
+
+export async function cotarSacola(itens: { formaId: string; quantidade: number }[]): Promise<LinhaSacola[]> {
+  if (!itens.length) return []
+  const { data, error } = await criarClientePublico().rpc("vitrine_sacola", {
+    p_itens: itens.map((i) => ({ forma_id: i.formaId, quantidade: i.quantidade })),
+  })
+  if (error) throw error
+  return (data ?? []).map((l, i) => ({
+    formaId: l.forma_id ?? itens[i]?.formaId ?? "",
+    endereco: l.prefixo && l.nome ? enderecoProduto(l.prefixo, l.nome) : null,
+    nome: l.nome,
+    detalhe: l.detalhe,
+    foto: l.foto,
+    quantidade: Number(l.quantidade ?? itens[i]?.quantidade ?? 0),
+    precoUnitarioCentavos: l.preco_unitario_centavos,
+    totalCentavos: l.total_centavos,
+    proximaQuantidade: l.proxima_quantidade === null ? null : Number(l.proxima_quantidade),
+    proximoPrecoCentavos: l.proximo_preco_centavos,
+    situacao: (l.situacao as SituacaoLinha) ?? "fora",
+  }))
+}
