@@ -251,3 +251,18 @@ export async function trocaTeste(
     return Number(rows[0].numero)
   })
 }
+
+// Fase 3.2: os pedidos do site, para os testes conferirem o que foi gravado.
+export async function pedidosTeste(): Promise<{ numero: number; situacao: string; total_centavos: number; codigo: string }[]> {
+  return comoDono(async (conexao) => {
+    const r = await conexao.query("select numero::int, situacao::text, total_centavos, codigo::text from public.pedidos order by id")
+    return r.rows
+  })
+}
+
+export async function saldoDaVariacaoTeste(variacaoId: string): Promise<number> {
+  return comoDono(async (conexao) => {
+    const r = await conexao.query("select coalesce(sum(quantidade), 0)::int as saldo from public.saldos where variacao_id = $1", [variacaoId])
+    return r.rows[0].saldo
+  })
+}

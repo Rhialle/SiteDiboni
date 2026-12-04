@@ -551,6 +551,72 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"pedido_itens": {
+                  Row: {
+                    "forma_venda_id": string,"id": number,"pedido_id": number,"preco_unitario_centavos": number,"quantidade": number,"quantidade_base": number,"total_centavos": number,"variacao_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "forma_venda_id": string,"id"?: never,"pedido_id": number,"preco_unitario_centavos": number,"quantidade": number,"quantidade_base": number,"total_centavos": number,"variacao_id": string
+                  }
+                  Update: {
+                    "forma_venda_id"?: string,"id"?: never,"pedido_id"?: number,"preco_unitario_centavos"?: number,"quantidade"?: number,"quantidade_base"?: number,"total_centavos"?: number,"variacao_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pedido_itens_forma_venda_id_fkey"
+      columns: ["forma_venda_id"]
+isOneToOne: false
+      referencedRelation: "formas_venda"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pedido_itens_pedido_id_fkey"
+      columns: ["pedido_id"]
+isOneToOne: false
+      referencedRelation: "pedidos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pedido_itens_variacao_id_fkey"
+      columns: ["variacao_id"]
+isOneToOne: false
+      referencedRelation: "variacoes"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"pedido_pagamentos": {
+                  Row: {
+                    "atualizado_em": string,"devolver": boolean,"devolvido_em": string | null,"forma": Database["public"]['Enums']["forma_pagamento"] | null,"link_pix": string | null,"pagamento_id": string,"pedido_id": number,"status": string,"valor_centavos": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "atualizado_em"?: string,"devolver"?: boolean,"devolvido_em"?: string | null,"forma"?: Database["public"]['Enums']["forma_pagamento"] | null,"link_pix"?: string | null,"pagamento_id": string,"pedido_id": number,"status": string,"valor_centavos"?: number | null
+                  }
+                  Update: {
+                    "atualizado_em"?: string,"devolver"?: boolean,"devolvido_em"?: string | null,"forma"?: Database["public"]['Enums']["forma_pagamento"] | null,"link_pix"?: string | null,"pagamento_id"?: string,"pedido_id"?: number,"status"?: string,"valor_centavos"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pedido_pagamentos_pedido_id_fkey"
+      columns: ["pedido_id"]
+isOneToOne: false
+      referencedRelation: "pedidos"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"pedidos": {
+                  Row: {
+                    "aceitou_politica_em": string,"cliente_celular": string,"cliente_cpf": string,"cliente_email": string,"cliente_nome": string,"codigo": string,"criado_em": string,"devolvido_em": string | null,"expira_em": string,"forma_pagamento": Database["public"]['Enums']["forma_pagamento"] | null,"id": number,"motivo_devolucao": string | null,"numero": number,"pago_em": string | null,"situacao": Database["public"]['Enums']["situacao_pedido"],"total_centavos": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "aceitou_politica_em": string,"cliente_celular": string,"cliente_cpf": string,"cliente_email": string,"cliente_nome": string,"codigo"?: string,"criado_em"?: string,"devolvido_em"?: string | null,"expira_em": string,"forma_pagamento"?: Database["public"]['Enums']["forma_pagamento"] | null,"id"?: never,"motivo_devolucao"?: string | null,"numero"?: number,"pago_em"?: string | null,"situacao"?: Database["public"]['Enums']["situacao_pedido"],"total_centavos": number
+                  }
+                  Update: {
+                    "aceitou_politica_em"?: string,"cliente_celular"?: string,"cliente_cpf"?: string,"cliente_email"?: string,"cliente_nome"?: string,"codigo"?: string,"criado_em"?: string,"devolvido_em"?: string | null,"expira_em"?: string,"forma_pagamento"?: Database["public"]['Enums']["forma_pagamento"] | null,"id"?: never,"motivo_devolucao"?: string | null,"numero"?: number,"pago_em"?: string | null,"situacao"?: Database["public"]['Enums']["situacao_pedido"],"total_centavos"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"produto_categorias": {
                   Row: {
                     "categoria_id": string,"produto_id": string
@@ -997,6 +1063,14 @@ isOneToOne: false
 "contar_item":
 { Args: { "p_codigo_lote"?: string,"p_inventario": number,"p_lote": string,"p_quantidade": number,"p_validade"?: string,"p_variacao": string }; Returns: number
                            },
+"cpf_valido":
+{ Args: { "p_cpf": string }; Returns: boolean
+                           },
+"criar_pedido":
+{ Args: { "p_cliente": Json,"p_itens": Json,"p_total_centavos": number }; Returns: {
+              "codigo": string,"numero": number,"pedido_id": number
+            }[]
+                           },
 "criar_produto":
 { Args: { "dados": Json }; Returns: string
                            },
@@ -1068,6 +1142,9 @@ isOneToOne: false
 "lote_geral":
 { Args: { "p_variacao": string }; Returns: string
                            },
+"marcar_pagamento_devolvido":
+{ Args: { "p_pagamento": string }; Returns: undefined
+                           },
 "movimentar_lote":
 { Args: { "p_aprovado_por"?: string,"p_estorno_de"?: number,"p_lote": string,"p_motivo": string,"p_origem"?: string,"p_origem_id"?: string,"p_quantidade": number,"p_tipo": Database["public"]['Enums']["tipo_movimentacao"],"p_usuario": string }; Returns: number
                            },
@@ -1076,6 +1153,9 @@ isOneToOne: false
                            },
 "papel_atual":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["papel_usuario"]
+                           },
+"pedido_publico":
+{ Args: { "p_codigo": string }; Returns: Json
                            },
 "preco_da_devolucao":
 { Args: { "p_forma": string,"p_quantidade": number }; Returns: {
@@ -1105,6 +1185,9 @@ isOneToOne: false
 "registrar_movimento_caixa":
 { Args: { "p_motivo": string,"p_tipo": Database["public"]['Enums']["tipo_movimento_caixa"],"p_valor_centavos": number }; Returns: number
                            },
+"registrar_pagamento_site":
+{ Args: { "p_link_pix"?: string,"p_pagamento": string,"p_pedido": number,"p_status": string,"p_tipo": string,"p_valor_centavos": number }; Returns: string
+                           },
 "registrar_perda_ou_ajuste":
 { Args: { "p_lote": string,"p_motivo": string,"p_quantidade": number,"p_tipo": Database["public"]['Enums']["tipo_movimentacao"],"p_variacao": string }; Returns: string
                            },
@@ -1127,6 +1210,9 @@ isOneToOne: false
 { Args: { "p_motivo": string,"p_origem"?: string,"p_origem_id"?: string,"p_quantidade": number,"p_tipo": Database["public"]['Enums']["tipo_movimentacao"],"p_usuario": string,"p_variacao": string }; Returns: {
               "lote_id": string,"quantidade": number
             }[]
+                           },
+"retirar_fefo_site":
+{ Args: { "p_motivo": string,"p_origem_id": string,"p_quantidade": number,"p_variacao": string }; Returns: undefined
                            },
 "revisao_inventario":
 { Args: { "p_inventario": number }; Returns: {
@@ -1263,6 +1349,11 @@ isOneToOne: false
               "detalhe": string,"disponivel": boolean,"foto": string,"id": string,"nome": string,"preco_centavos": number,"prefixo": string,"total": number
             }[]
                            },
+"vitrine_sacola":
+{ Args: { "p_itens": Json }; Returns: {
+              "detalhe": string,"forma_id": string,"foto": string,"nome": string,"ordem": number,"preco_unitario_centavos": number,"prefixo": string,"proxima_quantidade": number,"proximo_preco_centavos": number,"quantidade": number,"situacao": string,"total_centavos": number
+            }[]
+                           },
 "vitrine_secoes":
 { Args: Record<PropertyKey, never>; Returns: {
               "descricao": string,"id": string,"nome": string,"ordem": number,"pai_id": string,"prefixo": string,"produtos": number
@@ -1270,7 +1361,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "escopo_inventario": "loja"|"categorias"|"variacoes","forma_pagamento": "dinheiro"|"cartao_credito"|"cartao_debito"|"pix","papel_usuario": "administrador"|"funcionario","situacao_caixa": "aberto"|"fechado","situacao_inventario": "aberto"|"em_revisao"|"aprovado"|"cancelado","situacao_nota": "em_revisao"|"aguardando_administrador"|"confirmada"|"descartada","situacao_solicitacao": "pendente"|"aprovada"|"recusada","situacao_venda": "concluida"|"cancelada","tipo_movimentacao": "entrada_nota"|"entrada_manual"|"ajuste_inventario"|"ajuste_manual"|"perda_vencimento"|"perda_avaria"|"quebra_pesagem"|"estorno"|"venda"|"entrada_venda_sem_saldo"|"entrada_troca","tipo_movimento_caixa": "retirada"|"reforco","tipo_venda": "unidade"|"peso"
+            "escopo_inventario": "loja"|"categorias"|"variacoes","forma_pagamento": "dinheiro"|"cartao_credito"|"cartao_debito"|"pix","papel_usuario": "administrador"|"funcionario","situacao_caixa": "aberto"|"fechado","situacao_inventario": "aberto"|"em_revisao"|"aprovado"|"cancelado","situacao_nota": "em_revisao"|"aguardando_administrador"|"confirmada"|"descartada","situacao_pedido": "aguardando_pagamento"|"pago"|"devolvido","situacao_solicitacao": "pendente"|"aprovada"|"recusada","situacao_venda": "concluida"|"cancelada","tipo_movimentacao": "entrada_nota"|"entrada_manual"|"ajuste_inventario"|"ajuste_manual"|"perda_vencimento"|"perda_avaria"|"quebra_pesagem"|"estorno"|"venda"|"entrada_venda_sem_saldo"|"entrada_troca"|"venda_site","tipo_movimento_caixa": "retirada"|"reforco","tipo_venda": "unidade"|"peso"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1390,7 +1481,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "escopo_inventario": ["loja", "categorias", "variacoes"],"forma_pagamento": ["dinheiro", "cartao_credito", "cartao_debito", "pix"],"papel_usuario": ["administrador", "funcionario"],"situacao_caixa": ["aberto", "fechado"],"situacao_inventario": ["aberto", "em_revisao", "aprovado", "cancelado"],"situacao_nota": ["em_revisao", "aguardando_administrador", "confirmada", "descartada"],"situacao_solicitacao": ["pendente", "aprovada", "recusada"],"situacao_venda": ["concluida", "cancelada"],"tipo_movimentacao": ["entrada_nota", "entrada_manual", "ajuste_inventario", "ajuste_manual", "perda_vencimento", "perda_avaria", "quebra_pesagem", "estorno", "venda", "entrada_venda_sem_saldo", "entrada_troca"],"tipo_movimento_caixa": ["retirada", "reforco"],"tipo_venda": ["unidade", "peso"]
+            "escopo_inventario": ["loja", "categorias", "variacoes"],"forma_pagamento": ["dinheiro", "cartao_credito", "cartao_debito", "pix"],"papel_usuario": ["administrador", "funcionario"],"situacao_caixa": ["aberto", "fechado"],"situacao_inventario": ["aberto", "em_revisao", "aprovado", "cancelado"],"situacao_nota": ["em_revisao", "aguardando_administrador", "confirmada", "descartada"],"situacao_pedido": ["aguardando_pagamento", "pago", "devolvido"],"situacao_solicitacao": ["pendente", "aprovada", "recusada"],"situacao_venda": ["concluida", "cancelada"],"tipo_movimentacao": ["entrada_nota", "entrada_manual", "ajuste_inventario", "ajuste_manual", "perda_vencimento", "perda_avaria", "quebra_pesagem", "estorno", "venda", "entrada_venda_sem_saldo", "entrada_troca", "venda_site"],"tipo_movimento_caixa": ["retirada", "reforco"],"tipo_venda": ["unidade", "peso"]
           }
         }
 } as const

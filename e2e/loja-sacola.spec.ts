@@ -2,6 +2,7 @@
 import { expect, test, type Page } from "@playwright/test"
 
 import { movimentarTeste } from "./apoio/banco"
+import { sacolaCom } from "./apoio/loja"
 import {
   criarCategoriaTeste,
   criarFaixaTeste,
@@ -27,12 +28,6 @@ async function abrirProduto(page: Page, nome: string) {
   await page.goto(`/busca?q=${encodeURIComponent(nome)}`)
   await page.getByRole("list", { name: "Resultados da busca" }).getByRole("link", { name: new RegExp(nome) }).first().click()
   await expect(page.getByRole("heading", { name: nome, level: 1, exact: true })).toBeVisible()
-}
-
-async function sacolaCom(page: Page, itens: { formaId: string; quantidade: number }[] | string) {
-  await page.goto("/")
-  await page.evaluate((texto) => window.localStorage.setItem("diboni-sacola", texto), typeof itens === "string" ? itens : JSON.stringify(itens))
-  await page.goto("/sacola")
 }
 
 function linha(page: Page, nome: string) {
