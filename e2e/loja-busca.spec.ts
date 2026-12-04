@@ -37,7 +37,8 @@ test("digitar no topo mostra sugestões; as setas e o Enter abrem o produto; Esc
   await expect(sugestoes.getByRole("option").first()).toContainText("Forminha de papel nº 4")
   await campo.press("ArrowDown")
   await campo.press("Enter")
-  await expect(page.getByRole("heading", { name: "Forminha de papel nº 4", level: 1 })).toBeVisible()
+  await expect(page).toHaveURL(/\/produto\//)
+  await expect(page.getByRole("heading", { name: "Forminha de papel nº 4", level: 1, exact: true })).toBeVisible()
 })
 
 test("busca com erro de digitação acha o produto", async ({ page }) => {

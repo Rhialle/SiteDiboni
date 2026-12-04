@@ -35,7 +35,8 @@ test.beforeEach(async () => {
 async function abrirPelaBusca(page: Page, nome: string) {
   await page.goto(`/busca?q=${encodeURIComponent(nome)}`)
   await page.getByRole("list", { name: "Resultados da busca" }).getByRole("link", { name: new RegExp(nome) }).first().click()
-  await expect(page.getByRole("heading", { name: nome, level: 1 })).toBeVisible()
+  await expect(page).toHaveURL(/\/produto\//)
+  await expect(page.getByRole("heading", { name: nome, level: 1, exact: true })).toBeVisible()
 }
 
 test("a página do produto mostra trilha, selos, etiqueta, faixas, escolhas e Combina com", async ({ page }) => {
@@ -71,7 +72,7 @@ test("a página do produto mostra trilha, selos, etiqueta, faixas, escolhas e Co
 
   const cor = page.getByRole("group", { name: "Cor" })
   await expect(cor.getByRole("button", { name: "Rosa" })).toBeDisabled()
-  await expect(page.getByText("Tem na loja")).toBeVisible()
+  await expect(page.getByText("Tem na loja", { exact: true })).toBeVisible()
   await expect(page.getByRole("button", { name: /Pôr na sacola/ })).toHaveCount(0)
   await expect(page.getByRole("list", { name: "Combina com" }).getByText("Granulado colorido")).toBeVisible()
 })
@@ -82,7 +83,7 @@ test("vender no balcão o último pacote deixa o produto Esgotado no site", asyn
     forma: { nome: "Pacote com 50", fator: 50 },
   })
   await abrirPelaBusca(page, "Copo descartável 300 ml")
-  await expect(page.getByText("Tem na loja")).toBeVisible()
+  await expect(page.getByText("Tem na loja", { exact: true })).toBeVisible()
   await abrirCaixaTeste(dona)
   await venderTeste(dona, copo.formaId, 1, 890)
   await page.reload()
