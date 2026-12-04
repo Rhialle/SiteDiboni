@@ -138,8 +138,9 @@ select is((select nome from vitrine_produtos(p_termo => 'granuado') limit 1), 'G
 select is((select nome from vitrine_produtos(p_termo => 'FORMÍNHA') limit 1), 'Forminha de papel', 'busca sem acento e sem caixa');
 select is((select nome from vitrine_produtos(p_termo => '7891000000021') limit 1), 'Forminha de papel', 'busca pelo código de barras do pacote');
 select lives_ok(
-  $$select count(*) from vitrine_produtos(p_termo => '%'), vitrine_produtos(p_termo => '_'), vitrine_produtos(p_termo => ''''),
-    vitrine_produtos(p_termo => '🎈'), vitrine_produtos(p_termo => repeat('a', 500))$$,
+  $$select (select count(*) from vitrine_produtos(p_termo => '%')) + (select count(*) from vitrine_produtos(p_termo => '_'))
+    + (select count(*) from vitrine_produtos(p_termo => '''')) + (select count(*) from vitrine_produtos(p_termo => '🎈'))
+    + (select count(*) from vitrine_produtos(p_termo => repeat('a', 500)))$$,
   'busca com caracteres especiais não dá erro'
 );
 
