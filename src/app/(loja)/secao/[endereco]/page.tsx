@@ -9,8 +9,8 @@ import { GavetaFiltros } from "@/components/loja/gaveta-filtros"
 import { GradeProdutos } from "@/components/loja/grade-produtos"
 import { estiloDaSecao } from "@/components/loja/secoes"
 import { prefixoDoEndereco } from "@/lib/loja/endereco"
-import { APTIDOES, lerFiltro, type Aptidao } from "@/lib/loja/filtro"
-import { produtos, secoes, type Secao } from "@/lib/loja/vitrine"
+import { APTIDOES, lerFiltro } from "@/lib/loja/filtro"
+import { aptidoesDaSecao, produtos, secoes, type Secao } from "@/lib/loja/vitrine"
 
 type Props = PageProps<"/secao/[endereco]">
 
@@ -49,12 +49,9 @@ async function ConteudoSecao({ params, searchParams }: Props) {
   const { fundo } = estiloDaSecao(Math.max(raizes.findIndex((s) => s.id === raiz.id), 0))
   const filhas = todas.filter((s) => s.paiId === raiz.id)
 
-  // Só mostra as aptidões que algum produto da seção tem (V16).
-  const [lista, ...contagens] = await Promise.all([
-    produtos(filtro),
-    ...APTIDOES.map((a) => produtos({ secao: secao.id, soDisponiveis: false, aptidoes: [a], ordem: "nome", quantos: 1 })),
-  ])
-  const aptidoes = APTIDOES.filter((_, i) => contagens[i].total > 0) as Aptidao[]
+  // Só mostra as aptidões que algum produto da seção tem (V16), na ordem de sempre.
+  const [lista, presentes] = await Promise.all([produtos(filtro), aptidoesDaSecao(secao.id)])
+  const aptidoes = APTIDOES.filter((a) => presentes.includes(a))
   const ligados = Number(filtro.soDisponiveis) + filtro.aptidoes.length
 
   return (

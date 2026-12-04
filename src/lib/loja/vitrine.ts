@@ -1,4 +1,5 @@
 import { connection } from "next/server"
+import { cache } from "react"
 
 import { criarClientePublico } from "@/lib/supabase/publico"
 
@@ -66,7 +67,8 @@ export type ProdutoNoSite = {
 
 export { urlDaFoto } from "./foto"
 
-export async function secoes(): Promise<Secao[]> {
+// cache(): o título da página e a página leem uma vez só por requisição.
+export const secoes = cache(async (): Promise<Secao[]> => {
   await connection()
   const { data, error } = await criarClientePublico().rpc("vitrine_secoes")
   if (error) throw error
@@ -80,7 +82,7 @@ export async function secoes(): Promise<Secao[]> {
     produtos: s.produtos,
     endereco: enderecoSecao(s.prefixo, s.nome),
   }))
-}
+})
 
 export type DadosDaLoja = { endereco: string | null; horario: string | null; contato: string | null }
 
@@ -178,7 +180,7 @@ type JsonProduto = {
   combina: { prefixo: string; nome: string; foto: string | null; preco_centavos: number; disponivel: boolean }[]
 }
 
-export async function produto(prefixo: string): Promise<ProdutoNoSite | null> {
+export const produto = cache(async (prefixo: string): Promise<ProdutoNoSite | null> => {
   await connection()
   const { data, error } = await criarClientePublico().rpc("vitrine_produto", { p_prefixo: prefixo })
   if (error) throw error
@@ -223,4 +225,12 @@ export async function produto(prefixo: string): Promise<ProdutoNoSite | null> {
       endereco: enderecoProduto(c.prefixo, c.nome),
     })),
   }
+})
+
+// As aptidões que aparecem nos filtros da seção, numa consulta só.
+export async function aptidoesDaSecao(secaoId: string): Promise<Aptidao[]> {
+  await connection()
+  const { data, error } = await criarClientePublico().rpc("vitrine_aptidoes", { p_secao: secaoId })
+  if (error) throw error
+  return (data ?? []) as Aptidao[]
 }
