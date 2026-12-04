@@ -12,6 +12,7 @@ let preferencias = new Map()
 let pagamentos = new Map()
 let devolucoes = []
 let proximoPagamento = 1
+let devolucoesFalham = false
 
 function json(res, status, corpo) {
   res.writeHead(status, { "Content-Type": "application/json" })
@@ -59,6 +60,7 @@ ${excluidos.includes("credit_card") ? "" : botao("cartao", "Aprovar com cartão"
 ${excluidos.includes("credit_card") ? "" : botao("recusar", "Recusar cartão")}
 ${excluidos.includes("bank_transfer") ? "" : botao("pendente", "Gerar Pix e não pagar")}
 ${botao("silencioso", "Pagar sem avisar")}
+${botao("saldo", "Aprovar com saldo do Mercado Pago")}
 </body></html>`
 }
 
@@ -81,12 +83,12 @@ const servidor = createServer(async (req, res) => {
     return res.end(paginaDePagamento(pref))
   }
 
-  const acao = caminho.match(/^\/checkout\/(pref-[\w-]+)\/(pix|cartao|recusar|pendente|silencioso)$/)
+  const acao = caminho.match(/^\/checkout\/(pref-[\w-]+)\/(pix|cartao|recusar|pendente|silencioso|saldo)$/)
   if (req.method === "POST" && acao) {
     const pref = preferencias.get(acao[1])
     if (!pref) return json(res, 404, {})
-    const tipo = { pix: "bank_transfer", cartao: "credit_card", recusar: "credit_card", pendente: "bank_transfer", silencioso: "bank_transfer" }[acao[2]]
-    const status = { pix: "approved", cartao: "approved", recusar: "rejected", pendente: "pending", silencioso: "approved" }[acao[2]]
+    const tipo = { pix: "bank_transfer", cartao: "credit_card", recusar: "credit_card", pendente: "bank_transfer", silencioso: "bank_transfer", saldo: "account_money" }[acao[2]]
+    const status = { pix: "approved", cartao: "approved", recusar: "rejected", pendente: "pending", silencioso: "approved", saldo: "approved" }[acao[2]]
     const id = proximoPagamento++
     const pagamento = {
       id,
@@ -121,6 +123,7 @@ const servidor = createServer(async (req, res) => {
   if (req.method === "POST" && devolucao) {
     const pagamento = pagamentos.get(devolucao[1])
     if (!pagamento) return json(res, 404, {})
+    if (devolucoesFalham) return json(res, 500, { message: "fora do ar" })
     if (pagamento.status === "refunded") return json(res, 400, { cause: [{ code: 4296 }] })
     pagamento.status = "refunded"
     devolucoes.push(devolucao[1])
@@ -137,12 +140,24 @@ const servidor = createServer(async (req, res) => {
     await avisar(pagamento)
     return json(res, 200, pagamento)
   }
+  const reavisar = caminho.match(/^\/__teste\/reavisar\/(\d+)$/)
+  if (req.method === "POST" && reavisar) {
+    const pagamento = pagamentos.get(reavisar[1])
+    if (!pagamento) return json(res, 404, {})
+    await avisar(pagamento)
+    return json(res, 200, pagamento)
+  }
+  if (req.method === "POST" && caminho === "/__teste/devolucoes-falham") {
+    devolucoesFalham = (await lerCorpo(req)).falhar === true
+    return json(res, 200, { devolucoesFalham })
+  }
   if (req.method === "GET" && caminho === "/__teste/devolucoes") return json(res, 200, devolucoes)
   if (req.method === "GET" && caminho === "/__teste/pagamentos") return json(res, 200, [...pagamentos.values()])
   if (req.method === "POST" && caminho === "/__teste/limpar") {
     preferencias = new Map()
     pagamentos = new Map()
     devolucoes = []
+    devolucoesFalham = false
     return json(res, 200, {})
   }
   if (req.method === "GET" && caminho === "/") return json(res, 200, { ok: true })

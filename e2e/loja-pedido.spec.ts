@@ -1,7 +1,7 @@
 // Fase 3.2: o que acontece depois do Mercado Pago (S10 a S19), com o Mercado Pago de mentira.
 import { expect, test } from "@playwright/test"
 
-import { movimentarTeste, pedidosTeste, saldoDaVariacaoTeste } from "./apoio/banco"
+import { movimentarTeste, pedidosTeste, saidasDoSiteTeste, saldoDaVariacaoTeste } from "./apoio/banco"
 import { irAoPagamento, limparMercadoPagoFalso, MERCADO_PAGO_FALSO } from "./apoio/loja"
 import { entrarComoAdministrador } from "./apoio/navegador"
 import {
@@ -110,4 +110,51 @@ test("a venda do site aparece no histórico do estoque como Venda no site, feita
   const linha = page.getByRole("row").filter({ hasText: "Venda no site" })
   await expect(linha).toContainText("Loja online")
   await expect(linha).toContainText("-3 un")
+})
+
+test("a devolução que falha não diz que devolveu; quando o Mercado Pago volta, a página conclui", async ({ page, request }) => {
+  const produto = await forminha(1)
+  await irAoPagamento(page, [{ formaId: produto.formaId, quantidade: 1 }])
+  await movimentarTeste({ variacaoId: produto.variacaoId, tipo: "perda_avaria", quantidade: -1, motivo: "vendida no balcão", usuarioId: dona })
+  await request.post(`${MERCADO_PAGO_FALSO}/__teste/devolucoes-falham`, { data: { falhar: true } })
+  await page.getByRole("button", { name: "Aprovar com Pix" }).click()
+
+  await expect(page.getByRole("heading", { name: "Não deu para separar", level: 1 })).toBeVisible()
+  await expect(page.getByText(/Estamos devolvendo o valor inteiro/).filter({ visible: true })).toBeVisible()
+  await expect(page.getByText(/Devolvemos o valor inteiro/)).toHaveCount(0)
+
+  await request.post(`${MERCADO_PAGO_FALSO}/__teste/devolucoes-falham`, { data: { falhar: false } })
+  await page.reload()
+  await expect(page.getByText(/Devolvemos o valor inteiro/).filter({ visible: true })).toBeVisible()
+  const devolucoes = (await (await request.get(`${MERCADO_PAGO_FALSO}/__teste/devolucoes`)).json()) as string[]
+  expect(devolucoes).toHaveLength(1)
+})
+
+test("pago com o saldo do Mercado Pago: a página não diz que foi Pix", async ({ page }) => {
+  const produto = await forminha()
+  await irAoPagamento(page, [{ formaId: produto.formaId, quantidade: 1 }])
+  await page.getByRole("button", { name: "Aprovar com saldo do Mercado Pago" }).click()
+
+  await expect(page.getByRole("heading", { name: "Pedido pago!", level: 1 })).toBeVisible()
+  await expect(page.getByText("Pago pelo Mercado Pago").filter({ visible: true })).toBeVisible()
+  await expect(page.getByText("Pago com Pix")).toHaveCount(0)
+})
+
+test("o aviso assinado sozinho deixa o pedido pago, e o mesmo aviso de novo não tira outra vez", async ({ page, request }) => {
+  const produto = await forminha()
+  await irAoPagamento(page, [{ formaId: produto.formaId, quantidade: 2 }])
+  await page.getByRole("button", { name: "Gerar Pix e não pagar" }).click()
+  await expect(page.getByRole("heading", { name: "Esperando o seu Pix", level: 1 })).toBeVisible()
+  await page.goto("/")
+
+  const pagamentos = (await (await request.get(`${MERCADO_PAGO_FALSO}/__teste/pagamentos`)).json()) as { id: number; status: string }[]
+  const pendente = pagamentos.find((p) => p.status === "pending")!
+  await request.post(`${MERCADO_PAGO_FALSO}/__teste/aprovar/${pendente.id}`)
+  expect(await pedidosTeste()).toMatchObject([{ situacao: "pago" }])
+  expect(await saidasDoSiteTeste()).toBe(1)
+  expect(await saldoDaVariacaoTeste(produto.variacaoId)).toBe(8)
+
+  await request.post(`${MERCADO_PAGO_FALSO}/__teste/reavisar/${pendente.id}`)
+  expect(await saidasDoSiteTeste()).toBe(1)
+  expect(await saldoDaVariacaoTeste(produto.variacaoId)).toBe(8)
 })

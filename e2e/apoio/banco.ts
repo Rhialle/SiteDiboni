@@ -266,3 +266,10 @@ export async function saldoDaVariacaoTeste(variacaoId: string): Promise<number> 
     return r.rows[0].saldo
   })
 }
+
+export async function saidasDoSiteTeste(): Promise<number> {
+  return comoDono(async (conexao) => {
+    const r = await conexao.query("select count(*)::int as total from public.movimentacoes where tipo = 'venda_site'")
+    return r.rows[0].total
+  })
+}
