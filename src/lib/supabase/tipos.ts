@@ -1230,7 +1230,7 @@ isOneToOne: false
             }[]
                            },
 "vitrine_aptidoes":
-{ Args: { "p_secao": string }; Returns: string[]
+{ Args: { "p_secao": string }; Returns: (string)[]
                            },
 "vitrine_formas":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -1238,7 +1238,7 @@ isOneToOne: false
             }[]
                            },
 "vitrine_formas_de":
-{ Args: { "p_produtos": string[] }; Returns: {
+{ Args: { "p_produtos": (string)[] }; Returns: {
               "disponivel": boolean,"fator": number,"forma_id": string,"nome": string,"preco_centavos": number,"produto_id": string,"variacao_id": string
             }[]
                            },

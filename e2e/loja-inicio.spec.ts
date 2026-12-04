@@ -31,7 +31,7 @@ test("a página inicial mostra a vitrine, as seções e os mais pedidos", async 
   await expect(page.getByText("Site de teste: os produtos e preços não são reais")).toBeVisible()
   await expect(page.getByRole("list", { name: "Seções da loja" }).getByRole("link", { name: /Confeitaria/ })).toBeVisible()
   await expect(page.getByRole("list", { name: "Os mais pedidos" }).getByText("Forminha de papel nº 4")).toBeVisible()
-  await expect(page.getByText("Rua das Festas, 100 - Centro")).toBeVisible()
+  await expect(page.getByText("Rua das Festas, 100 - Centro").filter({ visible: true })).toBeVisible()
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/)
 })
 
