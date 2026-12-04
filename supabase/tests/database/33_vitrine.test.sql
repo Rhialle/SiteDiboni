@@ -1,7 +1,7 @@
 -- Fase 3.1: o catálogo público do site (funções vitrine_*). O visitante não lê tabela nenhuma;
 -- as funções devolvem só o que é público, com "tem na loja" ou "esgotado" pelo fator da forma.
 begin;
-select plan(32);
+select plan(34);
 
 set constraints all immediate;
 
@@ -156,6 +156,11 @@ select ok(
   'prefixo inexistente ou produto inativo: nada'
 );
 select is((select termo from vitrine_parecidos('granuado') limit 1), 'Granulado', 'parecidos sugere Granulado');
+select set_eq($$select unnest(vitrine_aptidoes(pg_temp.cat('Confeitaria')))$$, array['forno', 'alimento'],
+  'as aptidões da seção (com as subcategorias), numa consulta só');
+select ok(has_function_privilege('anon', 'public.vitrine_aptidoes(uuid)', 'execute')
+  and not has_function_privilege('anon', 'public.vitrine_formas_de(uuid)', 'execute'),
+  'o visitante chama as aptidões, mas não a função interna das formas');
 
 select * from finish();
 rollback;

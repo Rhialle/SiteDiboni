@@ -183,6 +183,10 @@ test("produto por peso ganha porções fixas e avisa para conferir quando o kg m
   await page.getByRole("button", { name: "Salvar preço por kg" }).click()
   await expect(page.getByText("O preço do kg mudou: confira o preço das porções.")).toBeVisible()
 
+  await porcao.getByLabel("Novo preço (R$)", { exact: true }).fill("5,20")
+  await porcao.getByRole("button", { name: "Salvar preço" }).click()
+  await expect(porcao.getByText(/R\$\s5,20 · 100 g/)).toBeVisible()
+
   await porcao.getByRole("button", { name: "Inativar forma" }).click()
   await expect(porcao.getByText("(inativa)")).toBeVisible()
 })
