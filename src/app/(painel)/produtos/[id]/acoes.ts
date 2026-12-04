@@ -274,6 +274,21 @@ export async function salvarPrecoPorKg(
   return concluir(produtoId, null, count ? MENSAGENS.conferirPorcoes : MENSAGENS.salvo)
 }
 
+// Novo preço de uma porção (o preço é digitado à mão; muda quando o kg muda).
+export async function salvarPrecoPorcao(
+  produtoId: string,
+  formaId: string,
+  _estado: EstadoFicha,
+  formData: FormData,
+): Promise<EstadoFicha> {
+  await exigirAdministrador()
+  const preco = centavos(texto(formData, "preco"))
+  if (preco === null) return falha(MENSAGENS.precoInvalido)
+  const supabase = await criarClienteServidor()
+  const { error } = await supabase.from("formas_venda").update({ preco_centavos: preco }).eq("id", formaId).eq("porcao", true)
+  return concluir(produtoId, error)
+}
+
 // Porção fixa de granel (fase 3.1): nome, gramas e preço digitado à mão.
 export async function salvarPorcao(
   produtoId: string,

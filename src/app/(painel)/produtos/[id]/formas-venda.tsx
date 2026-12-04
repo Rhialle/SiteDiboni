@@ -16,6 +16,7 @@ import {
   salvarFaixa,
   salvarFormaVenda,
   salvarPorcao,
+  salvarPrecoPorcao,
   salvarPrecoPorKg,
   type EstadoFicha,
 } from "./acoes"
@@ -119,6 +120,7 @@ function Forma({ produtoId, forma, podeEditar }: { produtoId: string; forma: For
       <p>
         {formatarMoeda(forma.preco_centavos)} · {forma.fator} {forma.porcao ? "g" : "un."} {forma.ativa ? null : <span className="text-muted-foreground">(inativa)</span>}
       </p>
+      {podeEditar && forma.porcao ? <PrecoDaPorcao produtoId={produtoId} forma={forma} /> : null}
       {podeEditar ? (
         <CodigoBarrasDaForma produtoId={produtoId} forma={forma} />
       ) : forma.codigo_barras ? (
@@ -174,6 +176,33 @@ function Forma({ produtoId, forma, podeEditar }: { produtoId: string; forma: For
         </>
       ) : null}
     </fieldset>
+  )
+}
+
+function PrecoDaPorcao({ produtoId, forma }: { produtoId: string; forma: FormaVenda }) {
+  const id = useId()
+  const [estado, acao, enviando] = useActionState(salvarPrecoPorcao.bind(null, produtoId, forma.id), INICIAL)
+
+  return (
+    <form action={acao} className="flex flex-wrap items-end gap-2">
+      <div className="flex flex-col gap-1">
+        <Label htmlFor={`${id}-preco`}>Novo preço (R$)</Label>
+        <Input
+          id={`${id}-preco`}
+          name="preco"
+          inputMode="decimal"
+          required
+          defaultValue={formatarReais(forma.preco_centavos)}
+          className="w-28"
+        />
+      </div>
+      <Button type="submit" size="sm" variant="outline" disabled={enviando}>
+        Salvar preço
+      </Button>
+      <div className="w-full">
+        <Retorno estado={estado} />
+      </div>
+    </form>
   )
 }
 
