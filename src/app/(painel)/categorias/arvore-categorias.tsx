@@ -185,6 +185,9 @@ function ItemCategoria({
           Descrição de {no.nome}
         </Button>
       ) : null}
+      {raiz && !editandoDescricao && no.descricao ? (
+        <p className="w-full text-sm text-muted-foreground">{no.descricao}</p>
+      ) : null}
       {raiz && editandoDescricao ? (
         <div className="flex w-full flex-wrap items-end gap-2">
           <textarea
