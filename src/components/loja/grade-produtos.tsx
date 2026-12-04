@@ -1,6 +1,6 @@
 import Link from "next/link"
 
-import { POR_BLOCO, urlDoFiltro, type FiltroVitrine } from "@/lib/loja/filtro"
+import { MAX_BLOCOS, POR_BLOCO, urlDoFiltro, type FiltroVitrine } from "@/lib/loja/filtro"
 import type { ProdutoNaLista } from "@/lib/loja/vitrine"
 
 import { CartaoProduto } from "./cartao-produto"
@@ -49,7 +49,7 @@ export function GradeProdutos({
           <span aria-hidden className="h-1.5 w-60 overflow-hidden rounded-full bg-lilas">
             <span className="block h-full rounded-full bg-magenta" style={{ width: `${(itens.length / total) * 100}%` }} />
           </span>
-          {itens.length < total ? (
+          {itens.length < total && filtro.quantos < POR_BLOCO * MAX_BLOCOS ? (
             <Link
               href={urlDoFiltro(caminho, filtro, { quantos: filtro.quantos + POR_BLOCO })}
               scroll={false}

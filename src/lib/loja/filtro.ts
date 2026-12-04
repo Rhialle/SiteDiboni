@@ -6,7 +6,8 @@ export type Aptidao = (typeof APTIDOES)[number]
 export const ORDENS = ["mais_pedidos", "menor_preco", "maior_preco", "nome"] as const
 export type Ordem = (typeof ORDENS)[number]
 export const POR_BLOCO = 24
-const MAX_BLOCOS = 8
+// 50 blocos de 24 = 1.200 produtos, acima do catálogo da loja (300 a 1.000).
+export const MAX_BLOCOS = 50
 
 export type FiltroVitrine = {
   secao?: string

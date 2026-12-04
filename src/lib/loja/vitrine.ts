@@ -92,35 +92,44 @@ export async function dadosDaLoja(): Promise<DadosDaLoja> {
   return { endereco: linha?.endereco ?? null, horario: linha?.horario ?? null, contato: linha?.contato ?? null }
 }
 
+// O banco devolve no máximo 200 por consulta; acima disso, busca em pedaços.
+const POR_CONSULTA = 200
+
 export async function produtos(
   filtro: FiltroVitrine,
   deslocamento = 0,
 ): Promise<{ itens: ProdutoNaLista[]; total: number }> {
   // Disponibilidade sempre atual (V9): nada de cache aqui.
   await connection()
-  const { data, error } = await criarClientePublico().rpc("vitrine_produtos", {
-    p_secao: filtro.secao,
-    p_termo: filtro.termo,
-    p_so_disponiveis: filtro.soDisponiveis,
-    p_aptidoes: filtro.aptidoes,
-    p_ordem: filtro.ordem,
-    p_limite: filtro.quantos,
-    p_deslocamento: deslocamento,
-  })
-  if (error) throw error
-  const linhas = data ?? []
-  return {
-    itens: linhas.map((p) => ({
-      prefixo: p.prefixo,
-      nome: p.nome,
-      detalhe: p.detalhe,
-      foto: p.foto,
-      precoCentavos: p.preco_centavos,
-      disponivel: p.disponivel,
-      endereco: enderecoProduto(p.prefixo, p.nome),
-    })),
-    total: Number(linhas[0]?.total ?? 0),
+  const itens: ProdutoNaLista[] = []
+  let total = 0
+  while (itens.length < filtro.quantos) {
+    const { data, error } = await criarClientePublico().rpc("vitrine_produtos", {
+      p_secao: filtro.secao,
+      p_termo: filtro.termo,
+      p_so_disponiveis: filtro.soDisponiveis,
+      p_aptidoes: filtro.aptidoes,
+      p_ordem: filtro.ordem,
+      p_limite: Math.min(POR_CONSULTA, filtro.quantos - itens.length),
+      p_deslocamento: deslocamento + itens.length,
+    })
+    if (error) throw error
+    const linhas = data ?? []
+    if (linhas.length) total = Number(linhas[0].total)
+    itens.push(
+      ...linhas.map((p) => ({
+        prefixo: p.prefixo,
+        nome: p.nome,
+        detalhe: p.detalhe,
+        foto: p.foto,
+        precoCentavos: p.preco_centavos,
+        disponivel: p.disponivel,
+        endereco: enderecoProduto(p.prefixo, p.nome),
+      })),
+    )
+    if (linhas.length < POR_CONSULTA || deslocamento + itens.length >= total) break
   }
+  return { itens, total }
 }
 
 // Todos os produtos do site, de 200 em 200 (mapa do site).

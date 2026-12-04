@@ -21,9 +21,13 @@ describe("filtro da vitrine pela URL", () => {
     expect(lerFiltro({ apt: "forno,xyz", ordem: "barato", mais: "99" }, {})).toMatchObject({
       aptidoes: ["forno"],
       ordem: "mais_pedidos",
-      quantos: 192,
+      quantos: 1200,
     })
     expect(lerFiltro({ mais: "-3" }, {}).quantos).toBe(24)
+  })
+
+  it("passa de 192 produtos: o décimo bloco traz 240", () => {
+    expect(lerFiltro({ mais: "10" }, {}).quantos).toBe(240)
   })
 
   it("monta a URL com a mudança e sem os valores padrão", () => {
