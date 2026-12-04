@@ -25,6 +25,24 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Configurações" })).toBeVisible()
 })
 
+test("dados da loja e validade mínima do site são salvos", async ({ page }) => {
+  await expect(campo(page, "Validade mínima para o site (dias)")).toHaveValue("30")
+  await campo(page, "Validade mínima para o site (dias)").fill("45")
+  await campo(page, "Endereço da loja").fill("Rua das Festas, 100 - Centro")
+  await campo(page, "Horário de funcionamento").fill("Segunda a sábado, das 8h às 18h")
+  await campo(page, "Telefone ou WhatsApp").fill("(11) 3333-4444")
+  await page.getByRole("button", { name: "Salvar" }).click()
+  await expect(page.getByText("Configurações salvas.")).toBeVisible()
+
+  await page.reload()
+  await expect(campo(page, "Validade mínima para o site (dias)")).toHaveValue("45")
+  await expect(campo(page, "Endereço da loja")).toHaveValue("Rua das Festas, 100 - Centro")
+  await expect(campo(page, "Horário de funcionamento")).toHaveValue("Segunda a sábado, das 8h às 18h")
+  await expect(campo(page, "Telefone ou WhatsApp")).toHaveValue("(11) 3333-4444")
+  const salvas = await lerConfiguracoes()
+  expect(salvas.dias_validade_minima_site).toBe(45)
+})
+
 test("CNPJ com máscara é salvo e reaparece formatado", async ({ page }) => {
   await campo(page, "CNPJ da loja").fill("11.222.333/0001-81")
   await page.getByRole("button", { name: "Salvar" }).click()

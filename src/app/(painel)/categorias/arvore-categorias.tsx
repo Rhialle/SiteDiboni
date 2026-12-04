@@ -13,6 +13,7 @@ import {
   criarCategoria,
   moverCategoria,
   renomearCategoria,
+  salvarDescricaoCategoria,
   type ResultadoCategoria,
 } from "./acoes"
 
@@ -117,6 +118,9 @@ function ItemCategoria({
 }) {
   const [editando, setEditando] = useState(false)
   const [nome, setNome] = useState(no.nome)
+  const [editandoDescricao, setEditandoDescricao] = useState(false)
+  const [descricao, setDescricao] = useState(no.descricao ?? "")
+  const raiz = no.categoria_pai_id === null
 
   return (
     <div className="flex flex-wrap items-center gap-2 py-1 text-sm">
@@ -176,6 +180,35 @@ function ItemCategoria({
       >
         Apagar
       </Button>
+      {raiz ? (
+        <Button variant="ghost" size="sm" disabled={desabilitado} onClick={() => setEditandoDescricao((v) => !v)}>
+          Descrição de {no.nome}
+        </Button>
+      ) : null}
+      {raiz && !editandoDescricao && no.descricao ? (
+        <p className="w-full text-sm text-muted-foreground">{no.descricao}</p>
+      ) : null}
+      {raiz && editandoDescricao ? (
+        <div className="flex w-full flex-wrap items-end gap-2">
+          <textarea
+            aria-label={`Descrição de ${no.nome} no site`}
+            value={descricao}
+            maxLength={300}
+            onChange={(e) => setDescricao(e.target.value)}
+            className="campo-texto min-h-20 w-full max-w-lg rounded-xl border p-3 text-base"
+          />
+          <Button
+            size="sm"
+            disabled={desabilitado}
+            onClick={() => {
+              setEditandoDescricao(false)
+              executar(() => salvarDescricaoCategoria(no.id, descricao))
+            }}
+          >
+            Salvar descrição
+          </Button>
+        </div>
+      ) : null}
     </div>
   )
 }

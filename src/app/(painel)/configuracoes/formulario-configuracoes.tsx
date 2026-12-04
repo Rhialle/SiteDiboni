@@ -74,6 +74,28 @@ export function FormularioConfiguracoes({
           </label>
         </div>
       </fieldset>
+      <fieldset className="flex flex-col gap-4">
+        <legend className="text-sm font-medium">Loja online</legend>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={`${id}-validade`}>Validade mínima para o site (dias)</Label>
+          <Input id={`${id}-validade`} name="validade_site" inputMode="numeric" defaultValue={valores.validadeSite} required className="w-28" />
+          <p className="text-xs text-muted-foreground">
+            O site só conta o estoque que ainda tem pelo menos esses dias de validade. O balcão não muda.
+          </p>
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={`${id}-endereco`}>Endereço da loja</Label>
+          <Input id={`${id}-endereco`} name="endereco" maxLength={200} defaultValue={valores.endereco} />
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={`${id}-horario`}>Horário de funcionamento</Label>
+          <Input id={`${id}-horario`} name="horario" maxLength={200} defaultValue={valores.horario} />
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={`${id}-contato`}>Telefone ou WhatsApp</Label>
+          <Input id={`${id}-contato`} name="contato" maxLength={200} defaultValue={valores.contato} />
+        </div>
+      </fieldset>
       <MensagemDeErro>{estado.erro}</MensagemDeErro>
       {estado.sucesso ? (
         <MensagemDeSucesso>

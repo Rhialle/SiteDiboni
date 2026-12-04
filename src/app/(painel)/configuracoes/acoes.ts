@@ -9,7 +9,17 @@ import { criarClienteServidor } from "@/lib/supabase/servidor"
 import { cnpjValido, normalizarCnpj } from "@/lib/validacao/cnpj"
 import { lerDiasDeAlerta } from "@/lib/validacao/dias-alerta"
 
-export type ValoresConfiguracoes = { cnpj: string; limite: string; dias: string; desconto: string; cupom: string }
+export type ValoresConfiguracoes = {
+  cnpj: string
+  limite: string
+  dias: string
+  desconto: string
+  cupom: string
+  validadeSite: string
+  endereco: string
+  horario: string
+  contato: string
+}
 
 export type EstadoConfiguracoes = {
   erro: string
@@ -30,6 +40,10 @@ export async function salvarConfiguracoes(
     dias: String(formData.get("dias") ?? "").trim(),
     desconto: String(formData.get("desconto") ?? "").trim(),
     cupom: String(formData.get("cupom") ?? "80").trim(),
+    validadeSite: String(formData.get("validade_site") ?? "30").trim(),
+    endereco: String(formData.get("endereco") ?? "").trim(),
+    horario: String(formData.get("horario") ?? "").trim(),
+    contato: String(formData.get("contato") ?? "").trim(),
   }
   const falha = (erro: string): EstadoConfiguracoes => ({ erro, sucesso: "", valores })
 
@@ -53,6 +67,11 @@ export async function salvarConfiguracoes(
   if (!/^\d{1,3}$/.test(valores.desconto) || desconto > 100) return falha(MENSAGENS.limiteDescontoInvalido)
   const cupom = Number(valores.cupom)
   if (cupom !== 58 && cupom !== 80) return falha(MENSAGENS.acaoFalhou)
+  const validadeSite = Number(valores.validadeSite)
+  if (!/^\d{1,3}$/.test(valores.validadeSite) || validadeSite > 365) return falha(MENSAGENS.diasValidadeSiteInvalidos)
+  if ([valores.endereco, valores.horario, valores.contato].some((t) => t.length > 200)) {
+    return falha(MENSAGENS.textoLojaLongo)
+  }
 
   const supabase = await criarClienteServidor()
   const { error } = await supabase
@@ -63,6 +82,10 @@ export async function salvarConfiguracoes(
       dias_alerta_validade: dias,
       limite_desconto_percentual: desconto,
       largura_cupom_mm: cupom,
+      dias_validade_minima_site: validadeSite,
+      loja_endereco: valores.endereco || null,
+      loja_horario: valores.horario || null,
+      loja_contato: valores.contato || null,
     })
     .eq("id", 1)
   if (error) return falha(MENSAGENS.acaoFalhou)

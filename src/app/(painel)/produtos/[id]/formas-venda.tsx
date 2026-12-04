@@ -15,6 +15,8 @@ import {
   salvarCodigoBarrasForma,
   salvarFaixa,
   salvarFormaVenda,
+  salvarPorcao,
+  salvarPrecoPorcao,
   salvarPrecoPorKg,
   type EstadoFicha,
 } from "./acoes"
@@ -26,6 +28,7 @@ export type FormaVenda = {
   fator: number
   preco_centavos: number
   peso_variavel: boolean
+  porcao: boolean
   ativa: boolean
   codigo_barras: string | null
   faixas: { id: string; quantidade_minima: number; preco_centavos: number }[]
@@ -63,12 +66,26 @@ export function FormasVenda({
           <section key={variacao.id} aria-label={`Formas de venda de ${variacao.nome}`} className="flex flex-col gap-3">
             {variacoes.length > 1 ? <h3 className="font-medium">{variacao.nome}</h3> : null}
             {porPeso ? (
-              <PrecoPorKg
-                produtoId={produtoId}
-                variacaoId={variacao.id}
-                granel={daVariacao.find((f) => f.peso_variavel)}
-                podeEditar={podeEditar}
-              />
+              <>
+                <PrecoPorKg
+                  produtoId={produtoId}
+                  variacaoId={variacao.id}
+                  granel={daVariacao.find((f) => f.peso_variavel)}
+                  podeEditar={podeEditar}
+                />
+                <div className="flex flex-col gap-2">
+                  <h4 className="text-sm font-medium">Porções</h4>
+                  <p className="text-sm text-muted-foreground">
+                    Pacotes já pesados para o site e o balcão, com preço próprio.
+                  </p>
+                  {daVariacao
+                    .filter((f) => f.porcao)
+                    .map((forma) => (
+                      <Forma key={forma.id} produtoId={produtoId} forma={forma} podeEditar={podeEditar} />
+                    ))}
+                  {podeEditar ? <NovaPorcao produtoId={produtoId} variacaoId={variacao.id} /> : null}
+                </div>
+              </>
             ) : (
               <>
                 {daVariacao.length === 0 ? (
@@ -101,8 +118,9 @@ function Forma({ produtoId, forma, podeEditar }: { produtoId: string; forma: For
     <fieldset className="flex flex-col gap-2 vidro rounded-2xl p-4 text-sm">
       <legend className="px-1 font-medium">{forma.nome}</legend>
       <p>
-        {formatarMoeda(forma.preco_centavos)} · {forma.fator} un. {forma.ativa ? null : <span className="text-muted-foreground">(inativa)</span>}
+        {formatarMoeda(forma.preco_centavos)} · {forma.fator} {forma.porcao ? "g" : "un."} {forma.ativa ? null : <span className="text-muted-foreground">(inativa)</span>}
       </p>
+      {podeEditar && forma.porcao ? <PrecoDaPorcao produtoId={produtoId} forma={forma} /> : null}
       {podeEditar ? (
         <CodigoBarrasDaForma produtoId={produtoId} forma={forma} />
       ) : forma.codigo_barras ? (
@@ -161,6 +179,33 @@ function Forma({ produtoId, forma, podeEditar }: { produtoId: string; forma: For
   )
 }
 
+function PrecoDaPorcao({ produtoId, forma }: { produtoId: string; forma: FormaVenda }) {
+  const id = useId()
+  const [estado, acao, enviando] = useActionState(salvarPrecoPorcao.bind(null, produtoId, forma.id), INICIAL)
+
+  return (
+    <form action={acao} className="flex flex-wrap items-end gap-2">
+      <div className="flex flex-col gap-1">
+        <Label htmlFor={`${id}-preco`}>Novo preço (R$)</Label>
+        <Input
+          id={`${id}-preco`}
+          name="preco"
+          inputMode="decimal"
+          required
+          defaultValue={formatarReais(forma.preco_centavos)}
+          className="w-28"
+        />
+      </div>
+      <Button type="submit" size="sm" variant="outline" disabled={enviando}>
+        Salvar preço
+      </Button>
+      <div className="w-full">
+        <Retorno estado={estado} />
+      </div>
+    </form>
+  )
+}
+
 function CodigoBarrasDaForma({ produtoId, forma }: { produtoId: string; forma: FormaVenda }) {
   const id = useId()
   const [estado, acao, enviando] = useActionState(salvarCodigoBarrasForma.bind(null, produtoId, forma.id), INICIAL)
@@ -212,6 +257,34 @@ function NovaForma({ produtoId, variacaoId }: { produtoId: string; variacaoId: s
       </div>
       <Button type="submit" size="sm" disabled={enviando}>
         Adicionar forma
+      </Button>
+      <div className="w-full">
+        <Retorno estado={estado} />
+      </div>
+    </form>
+  )
+}
+
+function NovaPorcao({ produtoId, variacaoId }: { produtoId: string; variacaoId: string }) {
+  const id = useId()
+  const [estado, acao, enviando] = useActionState(salvarPorcao.bind(null, produtoId, variacaoId), INICIAL)
+
+  return (
+    <form action={acao} className="flex flex-wrap items-end gap-2 text-sm">
+      <div className="flex flex-col gap-1">
+        <Label htmlFor={`${id}-nome`}>Nome da porção</Label>
+        <Input id={`${id}-nome`} name="nome" required placeholder="Porção de 100 g" className="w-44" />
+      </div>
+      <div className="flex flex-col gap-1">
+        <Label htmlFor={`${id}-gramas`}>Gramas</Label>
+        <Input id={`${id}-gramas`} name="gramas" inputMode="numeric" required className="w-24" />
+      </div>
+      <div className="flex flex-col gap-1">
+        <Label htmlFor={`${id}-preco`}>Preço da porção (R$)</Label>
+        <Input id={`${id}-preco`} name="preco" inputMode="decimal" required className="w-28" />
+      </div>
+      <Button type="submit" size="sm" disabled={enviando}>
+        Adicionar porção
       </Button>
       <div className="w-full">
         <Retorno estado={estado} />

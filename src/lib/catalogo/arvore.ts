@@ -4,6 +4,7 @@ export type CategoriaPlana = {
   nome: string
   categoria_pai_id: string | null
   ordem: number
+  descricao?: string
 }
 
 export type NoCategoria = CategoriaPlana & { filhas: NoCategoria[] }
