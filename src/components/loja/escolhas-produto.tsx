@@ -4,6 +4,7 @@ import { Check, Mail, Store, X } from "lucide-react"
 import { useState } from "react"
 
 import { formatarMoeda } from "@/lib/formatacao"
+import { precoPorUnidade } from "@/lib/loja/preco-unidade"
 import type { FormaNoSite, VariacaoNoSite } from "@/lib/loja/vitrine"
 
 import { EtiquetaPreco } from "./etiqueta-preco"
@@ -50,7 +51,7 @@ export function EscolhasProduto({ variacoes, porPeso }: { variacoes: VariacaoNoS
     setVariacao(v)
     setForma(formaInicial(v))
   }
-  const cada = !porPeso && forma.fator > 1 ? Math.round(forma.precoCentavos / forma.fator) : null
+  const cada = !porPeso && forma.fator > 1 ? precoPorUnidade(forma.precoCentavos, forma.fator) : null
   const rotulo = rotuloDaEscolha(variacoes)
   const { comprimentoMm, larguraMm, alturaMm, capacidadeMl } = variacao.medidas
   const cm = (mm: number) => `${(mm / 10).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} cm`
@@ -69,7 +70,7 @@ export function EscolhasProduto({ variacoes, porPeso }: { variacoes: VariacaoNoS
         <EtiquetaPreco centavos={forma.precoCentavos} tamanho="grande" cor="sol" inclinada />
         <span className="flex flex-col">
           <span className="text-lg">{forma.nome}</span>
-          {cada !== null ? <span className="text-sm text-tinta-suave">{formatarMoeda(cada)} cada unidade</span> : null}
+          {cada !== null ? <span className="text-sm text-tinta-suave">{cada} cada unidade</span> : null}
         </span>
       </div>
 
