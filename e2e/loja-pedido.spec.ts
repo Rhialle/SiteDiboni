@@ -36,8 +36,8 @@ test("Pix aprovado: Pedido pago!, o estoque baixa e a sacola esvazia", async ({ 
   await page.getByRole("button", { name: "Aprovar com Pix" }).click()
 
   await expect(page.getByRole("heading", { name: "Pedido pago!", level: 1 })).toBeVisible()
-  await expect(page.getByText("Pedido nº 1001")).toBeVisible()
-  await expect(page.getByText("Pago com Pix")).toBeVisible()
+  await expect(page.getByText("Pedido nº 1001").filter({ visible: true })).toBeVisible()
+  await expect(page.getByText("Pago com Pix").filter({ visible: true })).toBeVisible()
   await expect(page.getByRole("link", { name: "Sacola", exact: true }).filter({ visible: true })).toBeVisible()
   expect(await saldoDaVariacaoTeste(produto.variacaoId)).toBe(8)
   expect(await pedidosTeste()).toMatchObject([{ numero: 1001, situacao: "pago" }])
@@ -62,7 +62,7 @@ test("cartão recusado e tentar de novo no mesmo pedido", async ({ page }) => {
   await page.getByRole("button", { name: "Aprovar com cartão" }).click()
 
   await expect(page.getByRole("heading", { name: "Pedido pago!", level: 1 })).toBeVisible()
-  await expect(page.getByText("Pago com cartão")).toBeVisible()
+  await expect(page.getByText("Pago com cartão").filter({ visible: true })).toBeVisible()
   expect(await pedidosTeste()).toMatchObject([{ numero: 1001, situacao: "pago" }])
 })
 
