@@ -6,8 +6,6 @@ import { createHmac, timingSafeEqual } from "node:crypto"
 // segredo dos avisos vêm das variáveis que o usuário cola na Vercel. Nos testes, MERCADO_PAGO_API_URL
 // aponta para o Mercado Pago de mentira (e2e/apoio/mercado-pago-falso.mjs).
 
-const TOLERANCIA_ASSINATURA_MS = 10 * 60 * 1000
-
 function apiUrl(): string {
   return (process.env.MERCADO_PAGO_API_URL || "https://api.mercadopago.com").replace(/\/$/, "")
 }
@@ -57,7 +55,8 @@ export type PreferenciaPedido = {
 export async function criarPreferencia(p: PreferenciaPedido): Promise<{ id: string; urlPagamento: string }> {
   const site = enderecoDoSite()
   const volta = `${site}/pedido/${p.codigo}`
-  const excluidos = ["ticket", "debit_card", "prepaid_card", "atm"]
+  // S9: só Pix e cartão de crédito à vista (sem boleto, débito, pré-pago, Linha de Crédito ou carteira).
+  const excluidos = ["ticket", "debit_card", "prepaid_card", "atm", "digital_currency", "digital_wallet"]
   if (p.meio === "pix") excluidos.push("credit_card")
   if (p.meio === "cartao") excluidos.push("bank_transfer")
 
@@ -143,7 +142,6 @@ export function conferirAssinatura(
   cabecalhos: { assinatura: string | null; requisicao: string | null },
   dataId: string,
   segredo: string,
-  agora: number = Date.now(),
 ): boolean {
   if (!cabecalhos.assinatura || !cabecalhos.requisicao || !dataId || !segredo) return false
   const partes = Object.fromEntries(
@@ -152,10 +150,10 @@ export function conferirAssinatura(
       return [chave.trim(), valor.join("=").trim()]
     }),
   )
-  const ts = Number(partes.ts)
   const v1 = partes.v1
-  if (!Number.isFinite(ts) || !v1 || !/^[0-9a-f]+$/i.test(v1)) return false
-  if (Math.abs(agora - ts * 1000) > TOLERANCIA_ASSINATURA_MS) return false
+  if (!partes.ts || !/^\d+$/.test(partes.ts) || !v1 || !/^[0-9a-f]+$/i.test(v1)) return false
+  // Sem janela de tempo: o Mercado Pago reenvia o aviso com o ts original (inclusive para a nova
+  // tentativa de uma devolução), e repetir um aviso não muda nada (o banco trata cada pagamento uma vez).
   const manifesto = `id:${dataId.toLowerCase()};request-id:${cabecalhos.requisicao};ts:${partes.ts};`
   const esperado = createHmac("sha256", segredo).update(manifesto).digest()
   const recebido = Buffer.from(v1, "hex")

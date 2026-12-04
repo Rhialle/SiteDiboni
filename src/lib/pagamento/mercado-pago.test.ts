@@ -18,22 +18,26 @@ describe("assinatura do aviso do Mercado Pago", () => {
   const ts = Math.floor(agora / 1000)
 
   it("aceita a assinatura certa", () => {
-    expect(conferirAssinatura({ assinatura: assinar("123", "req-1", ts), requisicao: "req-1" }, "123", SEGREDO, agora)).toBe(true)
+    expect(conferirAssinatura({ assinatura: assinar("123", "req-1", ts), requisicao: "req-1" }, "123", SEGREDO)).toBe(true)
   })
 
   it("recusa a assinatura com um caractere trocado", () => {
     const certa = assinar("123", "req-1", ts)
     const errada = certa.slice(0, -1) + (certa.endsWith("0") ? "1" : "0")
-    expect(conferirAssinatura({ assinatura: errada, requisicao: "req-1" }, "123", SEGREDO, agora)).toBe(false)
+    expect(conferirAssinatura({ assinatura: errada, requisicao: "req-1" }, "123", SEGREDO)).toBe(false)
   })
 
   it("recusa o aviso sem assinatura", () => {
-    expect(conferirAssinatura({ assinatura: null, requisicao: "req-1" }, "123", SEGREDO, agora)).toBe(false)
+    expect(conferirAssinatura({ assinatura: null, requisicao: "req-1" }, "123", SEGREDO)).toBe(false)
   })
 
-  it("recusa a assinatura de mais de 10 minutos", () => {
-    const velho = ts - 11 * 60
-    expect(conferirAssinatura({ assinatura: assinar("123", "req-1", velho), requisicao: "req-1" }, "123", SEGREDO, agora)).toBe(false)
+  it("aceita o reenvio de um aviso antigo (o Mercado Pago reenvia com o ts original)", () => {
+    const doisDiasAntes = ts - 2 * 24 * 60 * 60
+    expect(conferirAssinatura({ assinatura: assinar("123", "req-1", doisDiasAntes), requisicao: "req-1" }, "123", SEGREDO)).toBe(true)
+  })
+
+  it("aceita o ts em milissegundos", () => {
+    expect(conferirAssinatura({ assinatura: assinar("123", "req-1", agora), requisicao: "req-1" }, "123", SEGREDO)).toBe(true)
   })
 })
 
@@ -77,7 +81,7 @@ describe("chamadas ao Mercado Pago", () => {
     expect(corpo.items).toEqual([{ id: "1046", title: "Pedido nº 1046 na Di Boni", quantity: 1, currency_id: "BRL", unit_price: 53.4 }])
     expect(corpo.payment_methods.installments).toBe(1)
     const excluidos = corpo.payment_methods.excluded_payment_types.map((t: { id: string }) => t.id)
-    expect(excluidos).toEqual(expect.arrayContaining(["ticket", "debit_card"]))
+    expect(excluidos).toEqual(expect.arrayContaining(["ticket", "debit_card", "digital_currency", "digital_wallet"]))
     expect(excluidos).not.toContain("credit_card")
     expect(corpo.external_reference).toBe("7")
     expect(corpo.back_urls.success).toBe("http://loja.teste/pedido/c0d1g0")
