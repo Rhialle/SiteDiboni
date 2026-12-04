@@ -61,14 +61,14 @@ isOneToOne: false
                   ]
                 },"categorias": {
                   Row: {
-                    "categoria_pai_id": string | null,"id": string,"nome": string,"ordem": number,"descricao": string
+                    "categoria_pai_id": string | null,"descricao": string,"id": string,"nome": string,"ordem": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "categoria_pai_id"?: string | null,"id"?: string,"nome": string,"ordem"?: number,"descricao"?: string
+                    "categoria_pai_id"?: string | null,"descricao"?: string,"id"?: string,"nome": string,"ordem"?: number
                   }
                   Update: {
-                    "categoria_pai_id"?: string | null,"id"?: string,"nome"?: string,"ordem"?: number,"descricao"?: string
+                    "categoria_pai_id"?: string | null,"descricao"?: string,"id"?: string,"nome"?: string,"ordem"?: number
                   }
                   Relationships: [
                     {
@@ -107,14 +107,14 @@ isOneToOne: false
                   ]
                 },"configuracoes": {
                   Row: {
-                    "atualizado_em": string,"cnpj_loja": string | null,"dias_alerta_validade": (number)[],"id": number,"largura_cupom_mm": number,"limite_ajuste_centavos": number,"limite_desconto_percentual": number,"dias_validade_minima_site": number,"loja_contato": string | null,"loja_endereco": string | null,"loja_horario": string | null
+                    "atualizado_em": string,"cnpj_loja": string | null,"dias_alerta_validade": (number)[],"dias_validade_minima_site": number,"id": number,"largura_cupom_mm": number,"limite_ajuste_centavos": number,"limite_desconto_percentual": number,"loja_contato": string | null,"loja_endereco": string | null,"loja_horario": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "atualizado_em"?: string,"cnpj_loja"?: string | null,"dias_alerta_validade"?: (number)[],"id"?: number,"largura_cupom_mm"?: number,"limite_ajuste_centavos"?: number,"limite_desconto_percentual"?: number,"dias_validade_minima_site"?: number,"loja_contato"?: string | null,"loja_endereco"?: string | null,"loja_horario"?: string | null
+                    "atualizado_em"?: string,"cnpj_loja"?: string | null,"dias_alerta_validade"?: (number)[],"dias_validade_minima_site"?: number,"id"?: number,"largura_cupom_mm"?: number,"limite_ajuste_centavos"?: number,"limite_desconto_percentual"?: number,"loja_contato"?: string | null,"loja_endereco"?: string | null,"loja_horario"?: string | null
                   }
                   Update: {
-                    "atualizado_em"?: string,"cnpj_loja"?: string | null,"dias_alerta_validade"?: (number)[],"id"?: number,"largura_cupom_mm"?: number,"limite_ajuste_centavos"?: number,"limite_desconto_percentual"?: number,"dias_validade_minima_site"?: number,"loja_contato"?: string | null,"loja_endereco"?: string | null,"loja_horario"?: string | null
+                    "atualizado_em"?: string,"cnpj_loja"?: string | null,"dias_alerta_validade"?: (number)[],"dias_validade_minima_site"?: number,"id"?: number,"largura_cupom_mm"?: number,"limite_ajuste_centavos"?: number,"limite_desconto_percentual"?: number,"loja_contato"?: string | null,"loja_endereco"?: string | null,"loja_horario"?: string | null
                   }
                   Relationships: [
                     
@@ -175,14 +175,14 @@ isOneToOne: false
                   ]
                 },"formas_venda": {
                   Row: {
-                    "ativa": boolean,"codigo_barras": string | null,"fator": number,"id": string,"nome": string,"peso_variavel": boolean,"preco_centavos": number,"variacao_id": string,"porcao": boolean
+                    "ativa": boolean,"codigo_barras": string | null,"fator": number,"id": string,"nome": string,"peso_variavel": boolean,"porcao": boolean,"preco_centavos": number,"variacao_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "ativa"?: boolean,"codigo_barras"?: string | null,"fator": number,"id"?: string,"nome": string,"peso_variavel"?: boolean,"preco_centavos": number,"variacao_id": string,"porcao"?: boolean
+                    "ativa"?: boolean,"codigo_barras"?: string | null,"fator": number,"id"?: string,"nome": string,"peso_variavel"?: boolean,"porcao"?: boolean,"preco_centavos": number,"variacao_id": string
                   }
                   Update: {
-                    "ativa"?: boolean,"codigo_barras"?: string | null,"fator"?: number,"id"?: string,"nome"?: string,"peso_variavel"?: boolean,"preco_centavos"?: number,"variacao_id"?: string,"porcao"?: boolean
+                    "ativa"?: boolean,"codigo_barras"?: string | null,"fator"?: number,"id"?: string,"nome"?: string,"peso_variavel"?: boolean,"porcao"?: boolean,"preco_centavos"?: number,"variacao_id"?: string
                   }
                   Relationships: [
                     {
@@ -1077,9 +1077,6 @@ isOneToOne: false
 "papel_atual":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["papel_usuario"]
                            },
-"saldo_vendavel_site":
-{ Args: { "p_variacao": string }; Returns: number
-                           },
 "preco_da_devolucao":
 { Args: { "p_forma": string,"p_quantidade": number }; Returns: {
               "preco_unitario_centavos": number,"total_centavos": number
@@ -1135,6 +1132,9 @@ isOneToOne: false
 { Args: { "p_inventario": number }; Returns: {
               "codigo_lote": string,"contado": number,"contado_em": string,"contado_por": string,"diferenca": number,"lote_id": string,"produto": string,"saldo_no_momento": number,"tipo_venda": Database["public"]['Enums']["tipo_venda"],"validade": string,"valor_centavos": number,"variacao": string
             }[]
+                           },
+"saldo_vendavel_site":
+{ Args: { "p_variacao": string }; Returns: number
                            },
 "salvar_recebimento_item":
 { Args: { "p_item": string,"p_lotes": Json,"p_quantidade_recebida": number }; Returns: undefined
@@ -1251,8 +1251,8 @@ isOneToOne: false
 { Args: { "p_prefixo": string }; Returns: Json
                            },
 "vitrine_produtos":
-{ Args: { "p_aptidoes"?: string[],"p_deslocamento"?: number,"p_limite"?: number,"p_ordem"?: string,"p_secao"?: string,"p_so_disponiveis"?: boolean,"p_termo"?: string }; Returns: {
-              "detalhe": string,"disponivel": boolean,"foto": string,"id": string,"nome": string,"prefixo": string,"preco_centavos": number,"total": number
+{ Args: { "p_aptidoes"?: (string)[],"p_deslocamento"?: number,"p_limite"?: number,"p_ordem"?: string,"p_secao"?: string,"p_so_disponiveis"?: boolean,"p_termo"?: string }; Returns: {
+              "detalhe": string,"disponivel": boolean,"foto": string,"id": string,"nome": string,"preco_centavos": number,"prefixo": string,"total": number
             }[]
                            },
 "vitrine_secoes":
