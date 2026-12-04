@@ -52,7 +52,7 @@ test("busca sem resultado mostra as saídas: palavra só, seções, contato e os
   await expect(page.getByRole("heading", { name: "Não achamos “vela número 7”" })).toBeVisible()
   await expect(page.getByRole("link", { name: "vela", exact: true })).toBeVisible()
   await expect(page.getByRole("link", { name: "Confeitaria" })).toBeVisible()
-  await expect(page.getByText("Fale com a loja: (11) 3333-4444.", { exact: false })).toBeVisible()
+  await expect(page.getByText("Fale com a loja: (11) 3333-4444.", { exact: false }).filter({ visible: true })).toBeVisible()
   await expect(page.getByRole("heading", { name: "Enquanto isso, os mais pedidos" })).toBeVisible()
 })
 
