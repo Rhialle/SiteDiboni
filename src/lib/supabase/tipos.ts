@@ -1229,8 +1229,16 @@ isOneToOne: false
               "item_id": number,"numero": number,"produto": string,"quantidade_sem_saldo_base": number,"tipo_venda": Database["public"]['Enums']["tipo_venda"],"variacao": string,"vendida_em": string
             }[]
                            },
+"vitrine_aptidoes":
+{ Args: { "p_secao": string }; Returns: string[]
+                           },
 "vitrine_formas":
 { Args: Record<PropertyKey, never>; Returns: {
+              "disponivel": boolean,"fator": number,"forma_id": string,"nome": string,"preco_centavos": number,"produto_id": string,"variacao_id": string
+            }[]
+                           },
+"vitrine_formas_de":
+{ Args: { "p_produtos": string[] }; Returns: {
               "disponivel": boolean,"fator": number,"forma_id": string,"nome": string,"preco_centavos": number,"produto_id": string,"variacao_id": string
             }[]
                            },

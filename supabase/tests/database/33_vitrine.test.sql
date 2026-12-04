@@ -159,7 +159,7 @@ select is((select termo from vitrine_parecidos('granuado') limit 1), 'Granulado'
 select set_eq($$select unnest(vitrine_aptidoes(pg_temp.cat('Confeitaria')))$$, array['forno', 'alimento'],
   'as aptidões da seção (com as subcategorias), numa consulta só');
 select ok(has_function_privilege('anon', 'public.vitrine_aptidoes(uuid)', 'execute')
-  and not has_function_privilege('anon', 'public.vitrine_formas_de(uuid)', 'execute'),
+  and not has_function_privilege('anon', 'public.vitrine_formas_de(uuid[])', 'execute'),
   'o visitante chama as aptidões, mas não a função interna das formas');
 
 select * from finish();
