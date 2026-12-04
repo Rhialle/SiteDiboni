@@ -35,3 +35,16 @@ export async function processarPagamento(pagamentoId: string): Promise<Resultado
   }
   return resultado
 }
+
+// S12/S13: a página do pedido tenta de novo as devoluções que ainda não saíram (o Mercado Pago pode
+// ter estado fora do ar). Uma falha aqui fica no registro e a página diz que ainda está devolvendo.
+export async function concluirDevolucoes(codigo: string): Promise<void> {
+  const admin = criarClienteAdmin()
+  const { data, error } = await admin.rpc("devolucoes_pendentes", { p_codigo: codigo })
+  if (error) throw new Error(`devoluções pendentes: ${error.message}`)
+  for (const pagamentoId of (data ?? []) as string[]) {
+    await devolverPagamento(pagamentoId)
+    const { error: erroMarca } = await admin.rpc("marcar_pagamento_devolvido", { p_pagamento: pagamentoId })
+    if (erroMarca) throw new Error(`marcar devolução: ${erroMarca.message}`)
+  }
+}

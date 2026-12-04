@@ -1080,6 +1080,9 @@ isOneToOne: false
 "descartar_nota":
 { Args: { "p_nota": string }; Returns: undefined
                            },
+"devolucoes_pendentes":
+{ Args: { "p_codigo": string }; Returns: string[]
+                           },
 "eh_administrador":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },

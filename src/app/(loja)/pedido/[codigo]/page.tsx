@@ -7,7 +7,7 @@ import { Suspense, type ReactNode } from "react"
 import { formatarMoeda } from "@/lib/formatacao"
 import { dadosDaLoja } from "@/lib/loja/vitrine"
 import { MENSAGENS } from "@/lib/mensagens"
-import { processarPagamento } from "@/lib/pagamento/processar"
+import { concluirDevolucoes, processarPagamento } from "@/lib/pagamento/processar"
 import { criarClientePublico } from "@/lib/supabase/publico"
 
 import { tentarDeNovo } from "./acoes"
@@ -23,6 +23,7 @@ type PedidoPublico = {
   total_centavos: number
   forma_pagamento: "pix" | "cartao_credito" | null
   link_pix: string | null
+  devolucao_pendente: boolean
   situacao: "pago" | "devolvido" | "esperando_pix" | "nao_pago" | "recusado" | "aguardando"
   itens: { prefixo: string; nome: string; detalhe: string; quantidade: number; total_centavos: number }[]
 }
@@ -51,6 +52,10 @@ async function ConteudoPedido({ params, searchParams }: Props) {
       console.error("Volta do Mercado Pago:", erro instanceof Error ? erro.message : erro),
     )
   }
+
+  await concluirDevolucoes(codigo).catch((erro: unknown) =>
+    console.error("Devolução pendente:", erro instanceof Error ? erro.message : erro),
+  )
 
   const { data, error } = await criarClientePublico().rpc("pedido_publico", { p_codigo: codigo })
   if (error) throw error
@@ -169,7 +174,7 @@ function Pago({ pedido }: { pedido: PedidoPublico }) {
         <NumeroDoPedido numero={pedido.numero} />
         <p className="flex items-center gap-2 font-semibold text-tinta">
           <Check aria-hidden className="size-5 text-menta" strokeWidth={3} />
-          {pedido.forma_pagamento === "cartao_credito" ? "Pago com cartão" : "Pago com Pix"}
+          {pedido.forma_pagamento === "cartao_credito" ? "Pago com cartão" : pedido.forma_pagamento === "pix" ? "Pago com Pix" : "Pago pelo Mercado Pago"}
         </p>
       </Cartao>
       <div className="grid gap-6 md:grid-cols-2">
@@ -275,8 +280,10 @@ function Devolvido({ pedido }: { pedido: PedidoPublico }) {
     <Cartao className="items-start">
       <h1 className="font-bagel text-4xl text-uva sm:text-5xl">Não deu para separar</h1>
       <p className="text-lg text-tinta">
-        O produto acabou na loja antes da confirmação do pagamento do pedido nº {pedido.numero}. Devolvemos o valor inteiro (
-        {formatarMoeda(pedido.total_centavos)}) pelo Mercado Pago.
+        O produto acabou na loja antes da confirmação do pagamento do pedido nº {pedido.numero}.{" "}
+        {pedido.devolucao_pendente
+          ? `Estamos devolvendo o valor inteiro (${formatarMoeda(pedido.total_centavos)}) pelo Mercado Pago. Isso pode levar alguns minutos.`
+          : `Devolvemos o valor inteiro (${formatarMoeda(pedido.total_centavos)}) pelo Mercado Pago.`}
       </p>
       <Link href="/" className="flex min-h-12 items-center rounded-full bg-magenta px-6 text-lg font-bold text-white">
         Voltar para a loja
