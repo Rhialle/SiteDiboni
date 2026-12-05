@@ -14,6 +14,8 @@ const SEM_NADA = {
   vendas_sem_saldo: 0,
   caixas_com_diferenca: 0,
   caixa_aberto_desde: null,
+  pedidos_separar: 0,
+  pedidos_atrasados: 0,
 }
 
 describe("avisosDoInicio", () => {
@@ -131,6 +133,13 @@ describe("avisos do balcão no Início", () => {
     const texto = "O caixa está aberto desde 20/11/2026: feche o caixa do dia."
     expect(avisosDoInicio({ ...SEM_NADA, caixa_aberto_desde: "2026-11-20T12:00:00Z" })).toEqual([
       { tipo: "caixaAberto", quantidade: null, resto: texto, texto, link: "/caixa" },
+    ])
+  })
+
+  it("pedidos do site: para separar primeiro, atrasados para o administrador", () => {
+    expect(avisosDoInicio({ ...SEM_NADA, pedidos_separar: 2, pedidos_atrasados: 1 })).toEqual([
+      { tipo: "pedidosSeparar", quantidade: 2, resto: "pedido(s) do site para separar", texto: "2 pedido(s) do site para separar", link: "/pedidos" },
+      { tipo: "pedidosAtrasados", quantidade: 1, resto: "pedido(s) atrasado(s)", texto: "1 pedido(s) atrasado(s)", link: "/pedidos?aba=atrasados" },
     ])
   })
 })

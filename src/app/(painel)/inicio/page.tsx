@@ -1,4 +1,4 @@
-import { ArrowDown, ClipboardCheck, Clock, PackageX, ReceiptText, TriangleAlert, Wallet, type LucideIcon } from "lucide-react"
+import { ArrowDown, ClipboardCheck, Clock, PackageX, ReceiptText, ShoppingBag, TimerOff, TriangleAlert, Wallet, type LucideIcon } from "lucide-react"
 import Link from "next/link"
 import { Suspense, type CSSProperties } from "react"
 
@@ -19,6 +19,8 @@ const CARTAS: Record<Exclude<AvisoDoInicio["tipo"], "conferencia" | "caixaAberto
   notas: { icone: ReceiptText, cor: "icone-magenta", acao: "Ver notas" },
   semSaldo: { icone: PackageX, cor: "icone-sol", acao: "Ver vendas sem saldo" },
   caixaDiferenca: { icone: Wallet, cor: "icone-coral", acao: "Ver caixas" },
+  pedidosSeparar: { icone: ShoppingBag, cor: "icone-magenta", acao: "Ver pedidos" },
+  pedidosAtrasados: { icone: TimerOff, cor: "icone-coral", acao: "Ver atrasados" },
 }
 
 // A moldura aparece na hora do clique; a sessão e as contagens chegam dentro dela.
