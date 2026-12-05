@@ -37,6 +37,12 @@ describe("Resend", () => {
     })
   })
 
+  it("manda a chave de idempotência e tem limite de tempo", async () => {
+    await enviarEmail({ para: "ana@exemplo.test", assunto: "Oi", html: "<p>oi</p>", chave: "pedido-email-7" })
+    expect(new Headers(chamadas[0].init.headers).get("idempotency-key")).toBe("pedido-email-7")
+    expect(chamadas[0].init.signal).toBeInstanceOf(AbortSignal)
+  })
+
   it("um erro do Resend lança sem mostrar a chave", async () => {
     status = 500
     await expect(enviarEmail({ para: "a@b.c", assunto: "x", html: "x" })).rejects.toThrow(/500/)

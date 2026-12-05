@@ -87,6 +87,10 @@ test("o administrador marca o que faltou: devolve só o item, avisa e lista para
   expect(devolucoes).toEqual([expect.objectContaining({ valor: 9.9 })])
   expect((await emails(request)).some((e) => e.subject === `Pedido nº ${pedido.numero}: não deu para separar`)).toBe(true)
 
+  // O cliente vê, na página dele, o que faltou e que o valor voltou.
+  await page.goto(`/pedido/${pedido.codigo}`)
+  await expect(page.getByText(/Faltou · R\$\s9,90 devolvidos/).filter({ visible: true })).toBeVisible()
+
   await page.goto("/pedidos/faltas")
   await expect(page.getByRole("table", { name: "Faltas" })).toContainText("Granulado colorido")
   await page.getByRole("button", { name: "Conferido" }).click()

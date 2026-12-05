@@ -43,4 +43,23 @@ describe("modelos dos e-mails do pedido", () => {
     expect(html).toContain("Granulado colorido")
     expect(html).toMatch(/R\$\s9,90/)
   })
+
+  it("quando faltou tudo, o e-mail não diz que o resto continua", () => {
+    const { html } = modeloEmail(
+      { ...BASE, tipo: "nao_deu", referencia: "7", detalhe: { item: "Granulado colorido", valor_centavos: 990, todos_faltaram: true } },
+      SITE,
+      LOJA,
+    )
+    expect(html).not.toContain("o resto do pedido continua")
+    expect(html).toContain("Não deu para separar nenhum produto")
+  })
+
+  it("no e-mail de pronto, o item que faltou aparece como faltou", () => {
+    const { html } = modeloEmail(
+      { ...BASE, tipo: "pronto", itens: [...BASE.itens, { nome: "Vela", detalhe: "Dourada", quantidade: 1, total_centavos: 500, faltou: true }] },
+      SITE,
+      LOJA,
+    )
+    expect(html).toMatch(/Vela[\s\S]*faltou/)
+  })
 })
