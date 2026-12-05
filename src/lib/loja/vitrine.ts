@@ -84,14 +84,26 @@ export const secoes = cache(async (): Promise<Secao[]> => {
   }))
 })
 
-export type DadosDaLoja = { endereco: string | null; horario: string | null; contato: string | null }
+export type DadosDaLoja = {
+  endereco: string | null
+  horario: string | null
+  contato: string | null
+  razaoSocial: string | null
+  cnpj: string | null
+}
 
 export async function dadosDaLoja(): Promise<DadosDaLoja> {
   await connection()
   const { data, error } = await criarClientePublico().rpc("vitrine_loja")
   if (error) throw error
   const linha = data?.[0]
-  return { endereco: linha?.endereco ?? null, horario: linha?.horario ?? null, contato: linha?.contato ?? null }
+  return {
+    endereco: linha?.endereco ?? null,
+    horario: linha?.horario ?? null,
+    contato: linha?.contato ?? null,
+    razaoSocial: linha?.razao_social ?? null,
+    cnpj: linha?.cnpj ?? null,
+  }
 }
 
 // O banco devolve no máximo 200 por consulta; acima disso, busca em pedaços.

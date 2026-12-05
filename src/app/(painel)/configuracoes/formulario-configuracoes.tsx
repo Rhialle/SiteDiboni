@@ -95,6 +95,11 @@ export function FormularioConfiguracoes({
           <Label htmlFor={`${id}-contato`}>Telefone ou WhatsApp</Label>
           <Input id={`${id}-contato`} name="contato" maxLength={200} defaultValue={valores.contato} />
         </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={`${id}-razao`}>Razão social</Label>
+          <Input id={`${id}-razao`} name="razao_social" maxLength={160} defaultValue={valores.razaoSocial} />
+          <p className="text-xs text-muted-foreground">Aparece na política de privacidade do site, com o CNPJ.</p>
+        </div>
       </fieldset>
       <MensagemDeErro>{estado.erro}</MensagemDeErro>
       {estado.sucesso ? (

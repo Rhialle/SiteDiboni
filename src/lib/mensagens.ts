@@ -162,6 +162,9 @@ export const MENSAGENS = {
   pedidoCancelado: "Pedido cancelado.",
   faltaConferida: "Falta conferida.",
   pedidoNaoAchado: "Não achamos um pedido com esse número e e-mail.",
+  // Abrir ao público (fase 3.4).
+  razaoSocialInvalida: "Informe a razão social com 2 a 160 caracteres.",
+  muitasTentativas: "Muitas tentativas. Espere alguns minutos e tente de novo.",
 } as const
 
 export function mensagemConviteEnviado(email: string): string {

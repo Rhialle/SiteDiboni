@@ -27,7 +27,7 @@ async function Configuracoes() {
     supabase
       .from("configuracoes")
       .select(
-        "cnpj_loja, limite_ajuste_centavos, dias_alerta_validade, limite_desconto_percentual, largura_cupom_mm, dias_validade_minima_site, loja_endereco, loja_horario, loja_contato",
+        "cnpj_loja, limite_ajuste_centavos, dias_alerta_validade, limite_desconto_percentual, largura_cupom_mm, dias_validade_minima_site, loja_endereco, loja_horario, loja_contato, loja_razao_social",
       )
       .eq("id", 1)
       .single(),
@@ -52,6 +52,7 @@ async function Configuracoes() {
             endereco: configuracoes.loja_endereco ?? "",
             horario: configuracoes.loja_horario ?? "",
             contato: configuracoes.loja_contato ?? "",
+            razaoSocial: configuracoes.loja_razao_social ?? "",
           }}
           limiteAtual={formatarMoeda(configuracoes.limite_ajuste_centavos)}
         />

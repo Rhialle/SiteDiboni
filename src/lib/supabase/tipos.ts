@@ -107,14 +107,17 @@ isOneToOne: false
                   ]
                 },"configuracoes": {
                   Row: {
-                    "atualizado_em": string,"cnpj_loja": string | null,"dias_alerta_validade": (number)[],"dias_validade_minima_site": number,"id": number,"largura_cupom_mm": number,"limite_ajuste_centavos": number,"limite_desconto_percentual": number,"loja_contato": string | null,"loja_endereco": string | null,"loja_horario": string | null
+                    "atualizado_em": string,"cnpj_loja": string | null,"dias_alerta_validade": (number)[],"dias_validade_minima_site": number,"id": number,"largura_cupom_mm": number,"limite_ajuste_centavos": number,"limite_desconto_percentual": number,"loja_contato": string | null
+"loja_razao_social": string | null,"loja_endereco": string | null,"loja_horario": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "atualizado_em"?: string,"cnpj_loja"?: string | null,"dias_alerta_validade"?: (number)[],"dias_validade_minima_site"?: number,"id"?: number,"largura_cupom_mm"?: number,"limite_ajuste_centavos"?: number,"limite_desconto_percentual"?: number,"loja_contato"?: string | null,"loja_endereco"?: string | null,"loja_horario"?: string | null
+                    "atualizado_em"?: string,"cnpj_loja"?: string | null,"dias_alerta_validade"?: (number)[],"dias_validade_minima_site"?: number,"id"?: number,"largura_cupom_mm"?: number,"limite_ajuste_centavos"?: number,"limite_desconto_percentual"?: number,"loja_contato"?: string | null
+"loja_razao_social"?: string | null,"loja_endereco"?: string | null,"loja_horario"?: string | null
                   }
                   Update: {
-                    "atualizado_em"?: string,"cnpj_loja"?: string | null,"dias_alerta_validade"?: (number)[],"dias_validade_minima_site"?: number,"id"?: number,"largura_cupom_mm"?: number,"limite_ajuste_centavos"?: number,"limite_desconto_percentual"?: number,"loja_contato"?: string | null,"loja_endereco"?: string | null,"loja_horario"?: string | null
+                    "atualizado_em"?: string,"cnpj_loja"?: string | null,"dias_alerta_validade"?: (number)[],"dias_validade_minima_site"?: number,"id"?: number,"largura_cupom_mm"?: number,"limite_ajuste_centavos"?: number,"limite_desconto_percentual"?: number,"loja_contato"?: string | null
+"loja_razao_social"?: string | null,"loja_endereco"?: string | null,"loja_horario"?: string | null
                   }
                   Relationships: [
                     
@@ -1509,7 +1512,7 @@ isOneToOne: false
                            },
 "vitrine_loja":
 { Args: Record<PropertyKey, never>; Returns: {
-              "contato": string,"endereco": string,"horario": string
+              "cnpj": string,"contato": string,"endereco": string,"horario": string,"razao_social": string
             }[]
                            },
 "vitrine_normalizar":
