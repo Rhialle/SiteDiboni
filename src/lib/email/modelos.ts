@@ -13,8 +13,8 @@ export type EmailPendente = {
   numero: number
   codigo: string
   totalCentavos: number
-  itens: { nome: string; detalhe: string; quantidade: number; total_centavos: number }[]
-  detalhe: { item?: string; valor_centavos?: number; motivo?: string | null }
+  itens: { nome: string; detalhe: string; quantidade: number; total_centavos: number; faltou?: boolean }[]
+  detalhe: { item?: string; valor_centavos?: number; motivo?: string | null; todos_faltaram?: boolean }
 }
 
 export type DadosDaLojaNoEmail = { endereco: string | null; horario: string | null }
@@ -33,8 +33,8 @@ function paragrafo(html: string): string {
 function listaDeItens(e: EmailPendente): string {
   const linhas = e.itens
     .map(
-      (i) => `<tr><td style="padding:8px 0;font:15px/1.4 ${FONTE};color:${COR.tinta}">${i.quantidade} × ${escaparHtml(i.nome)}<br>
-<span style="color:${COR.suave};font-size:13px">${escaparHtml(i.detalhe)}</span></td>
+      (i) => `<tr><td style="padding:8px 0;font:15px/1.4 ${FONTE};color:${COR.tinta}${i.faltou ? ";text-decoration:line-through" : ""}">${i.quantidade} × ${escaparHtml(i.nome)}<br>
+<span style="color:${COR.suave};font-size:13px">${escaparHtml(i.detalhe)}${i.faltou ? " · faltou, valor devolvido" : ""}</span></td>
 <td style="padding:8px 0;text-align:right;font:600 15px ${FONTE};color:${COR.tinta};white-space:nowrap">${formatarMoeda(i.total_centavos)}</td></tr>`,
     )
     .join("")
@@ -73,7 +73,9 @@ export function modeloEmail(e: EmailPendente, site: string, loja: DadosDaLojaNoE
     case "nao_deu":
       assunto = `Pedido nº ${n}: não deu para separar`
       titulo = "Não deu para separar"
-      corpo = e.detalhe.item
+      corpo = e.detalhe.todos_faltaram
+        ? paragrafo(`${nome}, sentimos muito. Não deu para separar nenhum produto do seu pedido nº ${n}: eles acabaram na loja. Devolvemos o valor inteiro (${formatarMoeda(e.totalCentavos)}) pelo Mercado Pago.`)
+        : e.detalhe.item
         ? paragrafo(`${nome}, faltou <strong>${escaparHtml(e.detalhe.item)}</strong> no seu pedido nº ${n}. Devolvemos ${valor} pelo Mercado Pago, e o resto do pedido continua com você.`)
         : paragrafo(`${nome}, o produto acabou na loja antes da confirmação do pagamento do pedido nº ${n}. Devolvemos o valor inteiro (${valor}) pelo Mercado Pago.`)
       break

@@ -6,13 +6,13 @@ import { criarClienteAdmin } from "@/lib/supabase/admin"
 import { modeloEmail, type EmailPendente } from "./modelos"
 import { emailLigado, enviarEmail } from "./resend"
 
-// Manda os e-mails da fila do pedido (P16, P17). Cada um sai uma vez só; o que falha fica na fila
-// para a próxima tentativa. Nunca lança: um e-mail não desfaz a mudança do pedido.
+// Manda os e-mails da fila do pedido (P16, P17). Cada um é reservado antes (dois envios ao mesmo
+// tempo não repetem) e leva a chave de idempotência; o que falha volta para a fila. Nunca lança: um e-mail não desfaz a mudança do pedido.
 export async function enviarEmailsDoPedido(pedidoId: number): Promise<{ enviados: number; falhas: number }> {
   if (!emailLigado()) return { enviados: 0, falhas: 0 }
   const admin = criarClienteAdmin()
   const [{ data, error }, loja] = await Promise.all([
-    admin.rpc("emails_pendentes", { p_pedido: pedidoId }),
+    admin.rpc("reservar_emails", { p_pedido: pedidoId }),
     admin.rpc("vitrine_loja"),
   ])
   if (error) {
@@ -37,7 +37,7 @@ export async function enviarEmailsDoPedido(pedidoId: number): Promise<{ enviados
     }
     try {
       const { assunto, html } = modeloEmail(email, enderecoDoSite(), dadosLoja)
-      await enviarEmail({ para: email.para, assunto, html })
+      await enviarEmail({ para: email.para, assunto, html, chave: `pedido-email-${email.id}` })
       await admin.rpc("marcar_email", { p_email: email.id, p_enviado: true, p_erro: "" })
       enviados++
     } catch (erro) {

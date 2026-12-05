@@ -37,6 +37,8 @@ async function chamar(caminho: string, init: { method?: string; body?: unknown; 
     },
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
     cache: "no-store",
+    // Um serviço pendurado não pode prender a tela: desiste em 8 s e tenta de novo depois.
+    signal: AbortSignal.timeout(8000),
   })
   const corpo: unknown = await resposta.json().catch(() => null)
   return { ok: resposta.ok, status: resposta.status, corpo }

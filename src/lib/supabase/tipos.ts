@@ -1176,6 +1176,11 @@ isOneToOne: false
               "codigo": string,"detalhe": Json,"id": number,"itens": Json,"nome": string,"numero": number,"para": string,"referencia": string,"tipo": string,"total_centavos": number
             }[]
                            },
+"reservar_emails":
+{ Args: { "p_pedido": number }; Returns: {
+              "codigo": string,"detalhe": Json,"id": number,"itens": Json,"nome": string,"numero": number,"para": string,"referencia": string,"tipo": string,"total_centavos": number
+            }[]
+                           },
 "encerrar_contagem":
 { Args: { "p_inventario": number }; Returns: undefined
                            },

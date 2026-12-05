@@ -28,7 +28,8 @@ type PedidoPublico = {
   situacao: "pago" | "devolvido" | "esperando_pix" | "nao_pago" | "recusado" | "aguardando" | "pronto" | "atrasado" | "retirado" | "cancelado"
   motivo_cancelamento: string | null
   devolvido_centavos: number
-  itens: { prefixo: string; nome: string; detalhe: string; quantidade: number; total_centavos: number }[]
+  pago_em: string | null
+  itens: { prefixo: string; nome: string; detalhe: string; quantidade: number; total_centavos: number; faltou?: boolean }[]
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -109,10 +110,17 @@ function OQueComprou({ pedido }: { pedido: PedidoPublico }) {
         {pedido.itens.map((item) => (
           <li key={`${item.prefixo}-${item.detalhe}`} className="flex justify-between gap-3">
             <span className="text-tinta">
-              {item.quantidade} × {item.nome}
+              <span className={item.faltou ? "line-through" : ""}>
+                {item.quantidade} × {item.nome}
+              </span>
               <span className="block text-sm text-tinta-suave">{item.detalhe}</span>
+              {item.faltou ? (
+                <span className="block text-sm font-semibold text-coral">
+                  Faltou · {formatarMoeda(item.total_centavos)} {pedido.devolucao_pendente ? "a devolver" : "devolvidos"}
+                </span>
+              ) : null}
             </span>
-            <span className="font-semibold tabular-nums">{formatarMoeda(item.total_centavos)}</span>
+            <span className={`font-semibold tabular-nums ${item.faltou ? "text-tinta-suave line-through" : ""}`}>{formatarMoeda(item.total_centavos)}</span>
           </li>
         ))}
       </ul>
@@ -291,7 +299,9 @@ function Devolvido({ pedido }: { pedido: PedidoPublico }) {
     <Cartao className="items-start">
       <h1 className="font-bagel text-4xl text-uva sm:text-5xl">Não deu para separar</h1>
       <p className="text-lg text-tinta">
-        O produto acabou na loja antes da confirmação do pagamento do pedido nº {pedido.numero}.{" "}
+        {pedido.pago_em
+          ? `Os produtos do pedido nº ${pedido.numero} acabaram na loja e não deu para separar nenhum.`
+          : `O produto acabou na loja antes da confirmação do pagamento do pedido nº ${pedido.numero}.`}{" "}
         {pedido.devolucao_pendente
           ? `Estamos devolvendo o valor inteiro (${formatarMoeda(pedido.total_centavos)}) pelo Mercado Pago. Isso pode levar alguns minutos.`
           : `Devolvemos o valor inteiro (${formatarMoeda(pedido.total_centavos)}) pelo Mercado Pago.`}
