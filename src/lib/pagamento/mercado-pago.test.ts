@@ -123,6 +123,12 @@ describe("chamadas ao Mercado Pago", () => {
     expect(new Headers(chamadas[0].init.headers).get("x-idempotency-key")).toBe("devolucao-99")
   })
 
+  it("a devolução parcial manda o valor e a chave da devolução", async () => {
+    await devolverPagamento("99", { devolucaoId: 5, valorCentavos: 990 })
+    expect(JSON.parse(String(chamadas[0].init.body))).toEqual({ amount: 9.9 })
+    expect(new Headers(chamadas[0].init.headers).get("x-idempotency-key")).toBe("devolucao-parcial-5")
+  })
+
   it("pagamento já devolvido (4296) não é erro", async () => {
     resposta = { status: 400, corpo: { cause: [{ code: 4296 }] } }
     await expect(devolverPagamento("99")).resolves.toBeUndefined()
