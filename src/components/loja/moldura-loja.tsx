@@ -65,6 +65,9 @@ export function RodapeLoja() {
           <Link href="/#como-funciona" className="hover:text-white">
             Como funciona
           </Link>
+          <Link href="/pedido" className="hover:text-white">
+            Acompanhar pedido
+          </Link>
           <Link href="/entrar" className="hover:text-white">
             Área da equipe
           </Link>
