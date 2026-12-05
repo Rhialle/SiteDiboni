@@ -107,17 +107,14 @@ isOneToOne: false
                   ]
                 },"configuracoes": {
                   Row: {
-                    "atualizado_em": string,"cnpj_loja": string | null,"dias_alerta_validade": (number)[],"dias_validade_minima_site": number,"id": number,"largura_cupom_mm": number,"limite_ajuste_centavos": number,"limite_desconto_percentual": number,"loja_contato": string | null
-"loja_razao_social": string | null,"loja_endereco": string | null,"loja_horario": string | null
+                    "atualizado_em": string,"cnpj_loja": string | null,"dias_alerta_validade": (number)[],"dias_validade_minima_site": number,"id": number,"largura_cupom_mm": number,"limite_ajuste_centavos": number,"limite_desconto_percentual": number,"loja_contato": string | null,"loja_endereco": string | null,"loja_horario": string | null,"loja_razao_social": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "atualizado_em"?: string,"cnpj_loja"?: string | null,"dias_alerta_validade"?: (number)[],"dias_validade_minima_site"?: number,"id"?: number,"largura_cupom_mm"?: number,"limite_ajuste_centavos"?: number,"limite_desconto_percentual"?: number,"loja_contato"?: string | null
-"loja_razao_social"?: string | null,"loja_endereco"?: string | null,"loja_horario"?: string | null
+                    "atualizado_em"?: string,"cnpj_loja"?: string | null,"dias_alerta_validade"?: (number)[],"dias_validade_minima_site"?: number,"id"?: number,"largura_cupom_mm"?: number,"limite_ajuste_centavos"?: number,"limite_desconto_percentual"?: number,"loja_contato"?: string | null,"loja_endereco"?: string | null,"loja_horario"?: string | null,"loja_razao_social"?: string | null
                   }
                   Update: {
-                    "atualizado_em"?: string,"cnpj_loja"?: string | null,"dias_alerta_validade"?: (number)[],"dias_validade_minima_site"?: number,"id"?: number,"largura_cupom_mm"?: number,"limite_ajuste_centavos"?: number,"limite_desconto_percentual"?: number,"loja_contato"?: string | null
-"loja_razao_social"?: string | null,"loja_endereco"?: string | null,"loja_horario"?: string | null
+                    "atualizado_em"?: string,"cnpj_loja"?: string | null,"dias_alerta_validade"?: (number)[],"dias_validade_minima_site"?: number,"id"?: number,"largura_cupom_mm"?: number,"limite_ajuste_centavos"?: number,"limite_desconto_percentual"?: number,"loja_contato"?: string | null,"loja_endereco"?: string | null,"loja_horario"?: string | null,"loja_razao_social"?: string | null
                   }
                   Relationships: [
                     
@@ -828,6 +825,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"tentativas": {
+                  Row: {
+                    "acao": string,"chave": string,"id": number,"quando": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "acao": string,"chave": string,"id"?: never,"quando"?: string
+                  }
+                  Update: {
+                    "acao"?: string,"chave"?: string,"id"?: never,"quando"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"usuarios": {
                   Row: {
                     "ativo": boolean,"criado_em": string,"email": string,"id": string,"nome": string,"papel": Database["public"]['Enums']["papel_usuario"]
@@ -1252,9 +1263,6 @@ isOneToOne: false
 "marcar_email":
 { Args: { "p_email": number,"p_enviado": boolean,"p_erro": string }; Returns: undefined
                            },
-"registrar_tentativa":
-{ Args: { "p_acao": string,"p_chave": string }; Returns: boolean
-                           },
 "marcar_falta":
 { Args: { "p_item": number }; Returns: undefined
                            },
@@ -1370,6 +1378,9 @@ isOneToOne: false
                            },
 "registrar_perda_ou_ajuste":
 { Args: { "p_lote": string,"p_motivo": string,"p_quantidade": number,"p_tipo": Database["public"]['Enums']["tipo_movimentacao"],"p_variacao": string }; Returns: string
+                           },
+"registrar_tentativa":
+{ Args: { "p_acao": string,"p_chave": string }; Returns: boolean
                            },
 "registrar_venda":
 { Args: { "p_chave"?: string,"p_desconto_centavos": number,"p_devolvido_centavos"?: number,"p_devolvidos"?: Json,"p_itens": Json,"p_pagamentos": Json,"p_total_centavos": number }; Returns: {
