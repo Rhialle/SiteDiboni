@@ -1,6 +1,6 @@
 import "server-only"
 
-import { enderecoDoSite } from "@/lib/pagamento/mercado-pago"
+import { enderecoDoSite, prefixoDoBanco } from "@/lib/pagamento/mercado-pago"
 import { criarClienteAdmin } from "@/lib/supabase/admin"
 
 import { modeloEmail, type EmailPendente } from "./modelos"
@@ -37,7 +37,7 @@ export async function enviarEmailsDoPedido(pedidoId: number): Promise<{ enviados
     }
     try {
       const { assunto, html } = modeloEmail(email, enderecoDoSite(), dadosLoja)
-      await enviarEmail({ para: email.para, assunto, html, chave: `pedido-email-${email.id}` })
+      await enviarEmail({ para: email.para, assunto, html, chave: `pedido-email-${prefixoDoBanco()}-${email.id}` })
       await admin.rpc("marcar_email", { p_email: email.id, p_enviado: true, p_erro: "" })
       enviados++
     } catch (erro) {

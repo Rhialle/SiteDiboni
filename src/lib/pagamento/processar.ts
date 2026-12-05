@@ -7,16 +7,28 @@ import { consultarPagamento, devolverPagamento } from "./mercado-pago"
 
 export type ResultadoProcessamento = "pago" | "devolver" | "nada"
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+// A6: a referência é o código do pedido; as numéricas antigas (modo de teste) ainda valem. Qualquer
+// outra coisa é de outro sistema e fica de fora.
+async function pedidoDaReferencia(admin: ReturnType<typeof criarClienteAdmin>, referencia: string): Promise<number | null> {
+  if (/^\d{1,15}$/.test(referencia)) return Number(referencia)
+  if (!UUID.test(referencia)) return null
+  const { data } = await admin.from("pedidos").select("id").eq("codigo", referencia).maybeSingle()
+  return data?.id ?? null
+}
+
 // S10 a S13: pergunta o pagamento ao Mercado Pago (nunca confia no aviso), registra no banco (que
 // decide de uma vez só) e, quando o banco manda, devolve. Uma devolução que falha lança erro, para o
 // aviso responder 500 e o Mercado Pago mandar de novo.
 export async function processarPagamento(pagamentoId: string): Promise<ResultadoProcessamento> {
   const pagamento = await consultarPagamento(pagamentoId)
-  if (!Number.isSafeInteger(pagamento.pedidoId) || pagamento.pedidoId <= 0) return "nada"
-
   const admin = criarClienteAdmin()
+  const pedidoId = await pedidoDaReferencia(admin, pagamento.referencia)
+  if (pedidoId === null) return "nada"
+
   const { data, error } = await admin.rpc("registrar_pagamento_site", {
-    p_pedido: pagamento.pedidoId,
+    p_pedido: pedidoId,
     p_pagamento: pagamento.id,
     p_status: pagamento.status,
     p_valor_centavos: pagamento.valorCentavos,
@@ -34,7 +46,7 @@ export async function processarPagamento(pagamentoId: string): Promise<Resultado
     const { error: erroMarca } = await admin.rpc("marcar_pagamento_devolvido", { p_pagamento: pagamento.id })
     if (erroMarca) throw new Error(`marcar devolução: ${erroMarca.message}`)
   }
-  if (resultado !== "nada") await enviarEmailsDoPedido(pagamento.pedidoId)
+  if (resultado !== "nada") await enviarEmailsDoPedido(pedidoId)
   return resultado
 }
 

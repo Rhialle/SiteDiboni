@@ -35,7 +35,6 @@ async function abrirPagamento(
 ): Promise<ResultadoPagamento> {
   try {
     const preferencia = await criarPreferencia({
-      pedidoId: pedido.id,
       numero: pedido.numero,
       codigo: pedido.codigo,
       totalCentavos: pedido.totalCentavos,

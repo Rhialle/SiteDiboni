@@ -17,6 +17,18 @@ export function enderecoDoSite(): string {
   return enderecoDoSiteEmPublicacao()
 }
 
+// A7: as chaves que impedem repetir uma devolução ou um e-mail levam o banco em uso, para o banco
+// de teste e o de produção nunca se confundirem (a primeira parte do endereço do Supabase).
+export function prefixoDoBanco(): string {
+  try {
+    const host = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").hostname
+    if (!host || host === "localhost" || /^[\d.]+$/.test(host)) return "local"
+    return host.split(".")[0]
+  } catch {
+    return "local"
+  }
+}
+
 export function pagamentoLigado(): boolean {
   return Boolean(process.env.MERCADO_PAGO_ACCESS_TOKEN && process.env.MERCADO_PAGO_WEBHOOK_SECRET)
 }
@@ -41,7 +53,6 @@ async function chamar(caminho: string, init: { method?: string; body?: unknown; 
 }
 
 export type PreferenciaPedido = {
-  pedidoId: number
   numero: number
   codigo: string
   totalCentavos: number
@@ -71,7 +82,8 @@ export async function criarPreferencia(p: PreferenciaPedido): Promise<{ id: stri
         },
       ],
       payer: { name: p.cliente.nome, email: p.cliente.email, identification: { type: "CPF", number: p.cliente.cpf } },
-      external_reference: String(p.pedidoId),
+      // A6: o código secreto do pedido, e não o número em sequência.
+      external_reference: p.codigo,
       back_urls: { success: volta, pending: volta, failure: volta },
       auto_return: "approved",
       notification_url: `${site}/api/mercado-pago/aviso`,
@@ -96,7 +108,7 @@ export type PagamentoMercadoPago = {
   status: string
   valorCentavos: number
   tipo: string
-  pedidoId: number
+  referencia: string
   linkPix: string | null
 }
 
@@ -116,7 +128,7 @@ export async function consultarPagamento(id: string): Promise<PagamentoMercadoPa
     status: p.status,
     valorCentavos: Math.round(p.transaction_amount * 100),
     tipo: p.payment_type_id,
-    pedidoId: Number(p.external_reference),
+    referencia: String(p.external_reference ?? ""),
     linkPix: p.point_of_interaction?.transaction_data?.ticket_url ?? null,
   }
 }
@@ -127,7 +139,9 @@ export async function devolverPagamento(id: string, parcial?: { devolucaoId: num
   const r = await chamar(`/v1/payments/${encodeURIComponent(id)}/refunds`, {
     method: "POST",
     body: parcial ? { amount: parcial.valorCentavos / 100 } : {},
-    cabecalhos: { "X-Idempotency-Key": parcial ? `devolucao-parcial-${parcial.devolucaoId}` : `devolucao-${id}` },
+    cabecalhos: {
+      "X-Idempotency-Key": parcial ? `devolucao-parcial-${prefixoDoBanco()}-${parcial.devolucaoId}` : `devolucao-${prefixoDoBanco()}-${id}`,
+    },
   })
   if (r.ok) return
   const causas = (r.corpo as { cause?: { code?: number | string }[] } | null)?.cause ?? []

@@ -1252,6 +1252,9 @@ isOneToOne: false
 "marcar_email":
 { Args: { "p_email": number,"p_enviado": boolean,"p_erro": string }; Returns: undefined
                            },
+"registrar_tentativa":
+{ Args: { "p_acao": string,"p_chave": string }; Returns: boolean
+                           },
 "marcar_falta":
 { Args: { "p_item": number }; Returns: undefined
                            },
