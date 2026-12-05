@@ -9,6 +9,10 @@ describe("entradaDeTesteLigada", () => {
     expect(entradaDeTesteLigada({ ENTRADA_DE_TESTE: "true" })).toBe(false)
     expect(entradaDeTesteLigada({})).toBe(false)
   })
+
+  it("em produção fica desligada mesmo com ENTRADA_DE_TESTE=1 esquecida", () => {
+    expect(entradaDeTesteLigada({ ENTRADA_DE_TESTE: "1", AMBIENTE: "producao" })).toBe(false)
+  })
 })
 
 describe("CONTAS_DE_TESTE", () => {

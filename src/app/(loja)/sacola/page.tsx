@@ -3,7 +3,11 @@ import { Suspense } from "react"
 
 import { ListaSacola } from "./lista-sacola"
 
-export const metadata: Metadata = { title: "Sua sacola" }
+export const metadata: Metadata = {
+  title: "Sua sacola",
+  // Nunca no Google: só tem sentido para quem está comprando (A2).
+  robots: { index: false, follow: false },
+}
 
 type Props = PageProps<"/sacola">
 

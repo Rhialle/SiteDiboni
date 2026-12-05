@@ -10,6 +10,7 @@ export const CONTAS_DE_TESTE: Record<PapelDeTeste, { email: string; nome: string
   funcionario: { email: "funcionaria.teste@diboni.test", nome: "Funcionária de teste" },
 }
 
+// Em produção (AMBIENTE=producao, fase 3.4), fica desligada de vez, mesmo se a variável ficar esquecida.
 export function entradaDeTesteLigada(ambiente: Record<string, string | undefined> = process.env): boolean {
-  return ambiente.ENTRADA_DE_TESTE === "1"
+  return ambiente.ENTRADA_DE_TESTE === "1" && ambiente.AMBIENTE !== "producao"
 }

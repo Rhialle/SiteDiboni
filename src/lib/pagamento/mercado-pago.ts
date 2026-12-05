@@ -2,6 +2,8 @@ import "server-only"
 
 import { createHmac, timingSafeEqual } from "node:crypto"
 
+import { enderecoDoSiteEmPublicacao } from "@/lib/loja/publicacao"
+
 // Mercado Pago pelo Checkout Pro (G3, S9 a S13). As chaves ficam só no servidor (S20): o token e o
 // segredo dos avisos vêm das variáveis que o usuário cola na Vercel. Nos testes, MERCADO_PAGO_API_URL
 // aponta para o Mercado Pago de mentira (e2e/apoio/mercado-pago-falso.mjs).
@@ -10,15 +12,9 @@ function apiUrl(): string {
   return (process.env.MERCADO_PAGO_API_URL || "https://api.mercadopago.com").replace(/\/$/, "")
 }
 
-// Endereço do site para a volta do cliente e para os avisos: o configurado, o da publicação
-// principal ou o da prévia em que o cliente está.
+// Endereço do site para a volta do cliente e para os avisos (A3).
 export function enderecoDoSite(): string {
-  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "")
-  if (process.env.VERCEL_ENV === "production" && process.env.VERCEL_PROJECT_PRODUCTION_URL) {
-    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  }
-  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`
-  return "http://localhost:3000"
+  return enderecoDoSiteEmPublicacao()
 }
 
 export function pagamentoLigado(): boolean {

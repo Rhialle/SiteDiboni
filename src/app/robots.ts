@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next"
 
-// Até a 3.4 (abrir ao público), nada é indexado (V28). A 3.4 libera as páginas da loja e aponta o mapa do site.
+import { regrasDoRobots } from "@/lib/loja/publicacao"
+
+// Fechado até o dia da abertura (V28); com AMBIENTE=producao e SITE_ABERTO=1, libera só a loja (A2).
 export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: "*", disallow: "/" } }
+  return regrasDoRobots()
 }

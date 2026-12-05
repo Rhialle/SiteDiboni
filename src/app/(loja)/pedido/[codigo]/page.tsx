@@ -14,7 +14,11 @@ import { criarClientePublico } from "@/lib/supabase/publico"
 import { tentarDeNovo } from "./acoes"
 import { ConferirSozinho, EsvaziarSacola } from "./conferir-sozinho"
 
-export const metadata: Metadata = { title: "Seu pedido" }
+export const metadata: Metadata = {
+  title: "Seu pedido",
+  // Nunca no Google: só tem sentido para quem está comprando (A2).
+  robots: { index: false, follow: false },
+}
 
 type Props = PageProps<"/pedido/[codigo]">
 
