@@ -8,7 +8,7 @@ import { CartaoProduto } from "@/components/loja/cartao-produto"
 import { EscolhasProduto } from "@/components/loja/escolhas-produto"
 import { NOMES_APTIDAO } from "@/components/loja/filtros"
 import { Galeria } from "@/components/loja/galeria"
-import { prefixoDoEndereco } from "@/lib/loja/endereco"
+import { enderecoProduto, prefixoDoEndereco } from "@/lib/loja/endereco"
 import { urlDaFoto } from "@/lib/loja/foto"
 import { produto as lerProduto, type Aptidao, type ProdutoNoSite } from "@/lib/loja/vitrine"
 
@@ -28,6 +28,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: p.nome,
     description: p.descricao ? p.descricao.slice(0, 160) : undefined,
     openGraph: p.fotos[0] ? { images: [urlDaFoto(p.fotos[0])] } : undefined,
+    // O endereço oficial, com o nome atual (A3).
+    alternates: { canonical: enderecoProduto(p.prefixo, p.nome) },
   }
 }
 

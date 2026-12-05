@@ -6,6 +6,7 @@ import { irAoPagamento, limparMercadoPagoFalso, preencherDados, sacolaCom } from
 import {
   criarCategoriaTeste,
   criarUsuarioTeste,
+  definirDadosDaLojaTeste,
   limparCatalogo,
   limparUsuarios,
   mudarPrecoFormaTeste,
@@ -59,12 +60,21 @@ test("o preço mudou entre a sacola e o pagar: volta para a sacola com o preço 
   expect(await pedidosTeste()).toEqual([])
 })
 
-test("a política de privacidade abre pelo link do aceite", async ({ page }) => {
+test("a política de privacidade abre pelo link do aceite e mostra quem cuida dos dados", async ({ page }) => {
   const forminha = await produtoNaLojaTeste({ nome: "Forminha de papel", categoriaId: confeitaria, precoCentavos: 1500, estoque: 10, usuarioId: dona })
+  await definirDadosDaLojaTeste({ razaoSocial: "Di Boni Embalagens Ltda", cnpj: "11222333000181", contato: "(11) 3333-4444" })
 
   await sacolaCom(page, [{ formaId: forminha.formaId, quantidade: 1 }], "/sacola/dados")
   await expect(page.getByRole("link", { name: "política de privacidade" })).toHaveAttribute("href", "/privacidade")
   await page.goto("/privacidade")
   await expect(page.getByRole("heading", { name: "Política de privacidade", level: 1 })).toBeVisible()
-  await expect(page.getByText("Texto provisório")).toBeVisible()
+  await expect(page.getByText(/Di Boni Embalagens Ltda, CNPJ 11\.222\.333\/0001-81/).filter({ visible: true })).toBeVisible()
+  await expect(page.getByText("Texto provisório")).toHaveCount(0)
+})
+
+test("sem razão social nem CNPJ, a política mostra Di Boni", async ({ page }) => {
+  await page.goto("/privacidade")
+  await expect(page.getByRole("heading", { name: "Quem cuida dos seus dados" })).toBeVisible()
+  await expect(page.getByText(/^A Di Boni é quem cuida/).filter({ visible: true })).toBeVisible()
+  await expect(page.getByText(/CNPJ/)).toHaveCount(0)
 })

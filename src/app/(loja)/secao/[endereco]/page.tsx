@@ -24,7 +24,7 @@ async function acharSecao(endereco: string): Promise<{ secao: Secao; todas: Seca
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const achada = await acharSecao((await params).endereco)
   if (!achada) return { title: "Seção não encontrada" }
-  return { title: achada.secao.nome, description: achada.secao.descricao || undefined }
+  return { title: achada.secao.nome, description: achada.secao.descricao || undefined, alternates: { canonical: achada.secao.endereco } }
 }
 
 export default function PaginaSecao({ params, searchParams }: Props) {

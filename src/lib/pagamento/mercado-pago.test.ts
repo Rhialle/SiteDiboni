@@ -52,6 +52,7 @@ describe("chamadas ao Mercado Pago", () => {
     vi.stubEnv("MERCADO_PAGO_WEBHOOK_SECRET", SEGREDO)
     vi.stubEnv("MERCADO_PAGO_API_URL", "http://mp.teste")
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "http://loja.teste")
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321")
     vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
       chamadas.push({ url, init })
       return new Response(JSON.stringify(resposta.corpo), { status: resposta.status })
@@ -83,7 +84,7 @@ describe("chamadas ao Mercado Pago", () => {
     const excluidos = corpo.payment_methods.excluded_payment_types.map((t: { id: string }) => t.id)
     expect(excluidos).toEqual(expect.arrayContaining(["ticket", "debit_card", "digital_currency", "digital_wallet"]))
     expect(excluidos).not.toContain("credit_card")
-    expect(corpo.external_reference).toBe("7")
+    expect(corpo.external_reference).toBe("c0d1g0")
     expect(corpo.back_urls.success).toBe("http://loja.teste/pedido/c0d1g0")
     expect(corpo.notification_url).toBe("http://loja.teste/api/mercado-pago/aviso")
     expect(corpo.expires).toBe(true)
@@ -111,7 +112,7 @@ describe("chamadas ao Mercado Pago", () => {
       status: "pending",
       valorCentavos: 5340,
       tipo: "bank_transfer",
-      pedidoId: 7,
+      referencia: "7",
       linkPix: "http://pix.teste/99",
     })
     expect(chamadas[0].url).toBe("http://mp.teste/v1/payments/99")
@@ -120,13 +121,19 @@ describe("chamadas ao Mercado Pago", () => {
   it("a devolução manda a chave de idempotência", async () => {
     await devolverPagamento("99")
     expect(chamadas[0].url).toBe("http://mp.teste/v1/payments/99/refunds")
-    expect(new Headers(chamadas[0].init.headers).get("x-idempotency-key")).toBe("devolucao-99")
+    expect(new Headers(chamadas[0].init.headers).get("x-idempotency-key")).toBe("devolucao-local-99")
   })
 
   it("a devolução parcial manda o valor e a chave da devolução", async () => {
     await devolverPagamento("99", { devolucaoId: 5, valorCentavos: 990 })
     expect(JSON.parse(String(chamadas[0].init.body))).toEqual({ amount: 9.9 })
-    expect(new Headers(chamadas[0].init.headers).get("x-idempotency-key")).toBe("devolucao-parcial-5")
+    expect(new Headers(chamadas[0].init.headers).get("x-idempotency-key")).toBe("devolucao-parcial-local-5")
+  })
+
+  it("a chave de devolução leva o prefixo do banco", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://abc.supabase.co")
+    await devolverPagamento("99")
+    expect(new Headers(chamadas[0].init.headers).get("x-idempotency-key")).toBe("devolucao-abc-99")
   })
 
   it("toda chamada ao Mercado Pago tem limite de tempo", async () => {

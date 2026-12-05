@@ -91,6 +91,7 @@ export async function restaurarConfiguracoes(): Promise<void> {
       loja_endereco: null,
       loja_horario: null,
       loja_contato: null,
+      loja_razao_social: null,
     })
     .eq("id", 1)
   if (error) throw error
@@ -328,10 +329,22 @@ export async function inativarProdutoTeste(produtoId: string): Promise<void> {
 }
 
 // Endereço, horário e contato da loja em Configurações (fase 3.1: aparecem no site).
-export async function definirDadosDaLojaTeste(dados: { endereco?: string | null; horario?: string | null; contato?: string | null }): Promise<void> {
+export async function definirDadosDaLojaTeste(dados: {
+  endereco?: string | null
+  horario?: string | null
+  contato?: string | null
+  razaoSocial?: string | null
+  cnpj?: string | null
+}): Promise<void> {
   const { error } = await admin
     .from("configuracoes")
-    .update({ loja_endereco: dados.endereco ?? null, loja_horario: dados.horario ?? null, loja_contato: dados.contato ?? null })
+    .update({
+      loja_endereco: dados.endereco ?? null,
+      loja_horario: dados.horario ?? null,
+      loja_contato: dados.contato ?? null,
+      loja_razao_social: dados.razaoSocial ?? null,
+      cnpj_loja: dados.cnpj ?? null,
+    })
     .eq("id", 1)
   if (error) throw error
 }

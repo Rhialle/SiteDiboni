@@ -2,6 +2,8 @@ import "server-only"
 
 import { createHmac, timingSafeEqual } from "node:crypto"
 
+import { enderecoDoSiteEmPublicacao } from "@/lib/loja/publicacao"
+
 // Mercado Pago pelo Checkout Pro (G3, S9 a S13). As chaves ficam só no servidor (S20): o token e o
 // segredo dos avisos vêm das variáveis que o usuário cola na Vercel. Nos testes, MERCADO_PAGO_API_URL
 // aponta para o Mercado Pago de mentira (e2e/apoio/mercado-pago-falso.mjs).
@@ -10,15 +12,21 @@ function apiUrl(): string {
   return (process.env.MERCADO_PAGO_API_URL || "https://api.mercadopago.com").replace(/\/$/, "")
 }
 
-// Endereço do site para a volta do cliente e para os avisos: o configurado, o da publicação
-// principal ou o da prévia em que o cliente está.
+// Endereço do site para a volta do cliente e para os avisos (A3).
 export function enderecoDoSite(): string {
-  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "")
-  if (process.env.VERCEL_ENV === "production" && process.env.VERCEL_PROJECT_PRODUCTION_URL) {
-    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  return enderecoDoSiteEmPublicacao()
+}
+
+// A7: as chaves que impedem repetir uma devolução ou um e-mail levam o banco em uso, para o banco
+// de teste e o de produção nunca se confundirem (a primeira parte do endereço do Supabase).
+export function prefixoDoBanco(): string {
+  try {
+    const host = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").hostname
+    if (!host || host === "localhost" || /^[\d.]+$/.test(host)) return "local"
+    return host.split(".")[0]
+  } catch {
+    return "local"
   }
-  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`
-  return "http://localhost:3000"
 }
 
 export function pagamentoLigado(): boolean {
@@ -45,7 +53,6 @@ async function chamar(caminho: string, init: { method?: string; body?: unknown; 
 }
 
 export type PreferenciaPedido = {
-  pedidoId: number
   numero: number
   codigo: string
   totalCentavos: number
@@ -75,7 +82,8 @@ export async function criarPreferencia(p: PreferenciaPedido): Promise<{ id: stri
         },
       ],
       payer: { name: p.cliente.nome, email: p.cliente.email, identification: { type: "CPF", number: p.cliente.cpf } },
-      external_reference: String(p.pedidoId),
+      // A6: o código secreto do pedido, e não o número em sequência.
+      external_reference: p.codigo,
       back_urls: { success: volta, pending: volta, failure: volta },
       auto_return: "approved",
       notification_url: `${site}/api/mercado-pago/aviso`,
@@ -100,7 +108,7 @@ export type PagamentoMercadoPago = {
   status: string
   valorCentavos: number
   tipo: string
-  pedidoId: number
+  referencia: string
   linkPix: string | null
 }
 
@@ -120,7 +128,7 @@ export async function consultarPagamento(id: string): Promise<PagamentoMercadoPa
     status: p.status,
     valorCentavos: Math.round(p.transaction_amount * 100),
     tipo: p.payment_type_id,
-    pedidoId: Number(p.external_reference),
+    referencia: String(p.external_reference ?? ""),
     linkPix: p.point_of_interaction?.transaction_data?.ticket_url ?? null,
   }
 }
@@ -131,7 +139,9 @@ export async function devolverPagamento(id: string, parcial?: { devolucaoId: num
   const r = await chamar(`/v1/payments/${encodeURIComponent(id)}/refunds`, {
     method: "POST",
     body: parcial ? { amount: parcial.valorCentavos / 100 } : {},
-    cabecalhos: { "X-Idempotency-Key": parcial ? `devolucao-parcial-${parcial.devolucaoId}` : `devolucao-${id}` },
+    cabecalhos: {
+      "X-Idempotency-Key": parcial ? `devolucao-parcial-${prefixoDoBanco()}-${parcial.devolucaoId}` : `devolucao-${prefixoDoBanco()}-${id}`,
+    },
   })
   if (r.ok) return
   const causas = (r.corpo as { cause?: { code?: number | string }[] } | null)?.cause ?? []

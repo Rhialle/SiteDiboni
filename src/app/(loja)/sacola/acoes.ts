@@ -7,6 +7,7 @@ import { lerSacola, type ItemSacola } from "@/lib/loja/sacola"
 import { cotarSacola, type LinhaSacola } from "@/lib/loja/vitrine"
 import { MENSAGENS } from "@/lib/mensagens"
 import { iniciarPagamento, type MeioPagamento } from "@/lib/pagamento/pedido"
+import { permitirTentativa } from "@/lib/seguranca/tentativas"
 
 // A lista da sacola, no navegador, pede a cotação ao banco (S2): nunca usa preço guardado.
 export async function cotar(itens: ItemSacola[]): Promise<LinhaSacola[]> {
@@ -25,6 +26,7 @@ export async function pagar(
 ): Promise<EstadoPagar> {
   const conferido = validarCliente(dados)
   if (!conferido.ok) return { erros: conferido.erros }
+  if (!(await permitirTentativa("pagar"))) return { erro: MENSAGENS.muitasTentativas }
   const resultado = await iniciarPagamento(lerSacola(JSON.stringify(itens)), conferido.cliente, totalCentavos, meio === "cartao" ? "cartao" : "pix")
   if ("erro" in resultado) {
     if (resultado.erro === MENSAGENS.precosMudaram) redirect("/sacola?aviso=precos")

@@ -17,7 +17,7 @@ function termoDe(parametros: Record<string, string | string[] | undefined>): str
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const termo = termoDe(await searchParams)
-  return { title: termo ? `Busca: ${termo}` : "Busca" }
+  return { title: termo ? `Busca: ${termo}` : "Busca", robots: { index: false, follow: true } }
 }
 
 export default function PaginaBusca({ searchParams }: Props) {

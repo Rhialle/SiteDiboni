@@ -2,7 +2,11 @@ import type { Metadata } from "next"
 
 import { FormularioDados } from "./formulario-dados"
 
-export const metadata: Metadata = { title: "Seus dados e pagamento" }
+export const metadata: Metadata = {
+  title: "Seus dados e pagamento",
+  // Nunca no Google: só tem sentido para quem está comprando (A2).
+  robots: { index: false, follow: false },
+}
 
 export default function PaginaDados() {
   return (

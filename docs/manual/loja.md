@@ -56,7 +56,9 @@ Em **Configurações**, a parte **Loja online** tem:
 
 ## 6. Site de teste
 
-Enquanto o sistema usa o banco de teste, o site mostra no alto a faixa **"Site de teste: os produtos e preços não são reais"**. A equipe continua entrando no painel por **/entrar** (o link **Área da equipe**, no rodapé do site).
+Enquanto o sistema usa o banco de teste, o site mostra no alto a faixa **"Site de teste: os produtos e preços não são reais"**, e o Google não vê nada. A equipe continua entrando no painel por **/entrar** (o link **Área da equipe**, no rodapé do site).
+
+No dia da abertura, duas variáveis na Vercel mudam isso sem mexer no código: `AMBIENTE=producao` (some a faixa e os botões de entrar sem senha) e, por último, `SITE_ABERTO=1` (o Google passa a ver a loja, nunca o painel nem os pedidos). O roteiro completo está em [Abrir o site ao público](abrir-o-site.md).
 
 ## 7. Compras pelo site
 

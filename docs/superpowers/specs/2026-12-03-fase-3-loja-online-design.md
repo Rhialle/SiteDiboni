@@ -46,7 +46,7 @@ As escolhas do Claude que o usuário não corrigiu estão marcadas "(escolha do 
 | **3.3 Pedidos e retirada** | tela Pedidos no painel e avisos no Início, separar, Pronto para retirar, Retirado, atrasados, cancelar e devolver, devolução automática, e-mails, página "Acompanhar pedido" |
 | **3.4 Abrir ao público** | política de privacidade, endereço próprio do site, conta real no Mercado Pago, banco de produção, liberar o Google |
 
-Cada parte tem o seu plano. Esta especificação detalha a **3.1** (seção 8), a **3.2** (seção 14) e a **3.3** (seção 16). A parte 3.4 traz as regras já decididas (seção 7) e ganha os detalhes antes do plano.
+Cada parte tem o seu plano. Esta especificação detalha a **3.1** (seção 8), a **3.2** (seção 14), a **3.3** (seção 16) e a **3.4** (seção 18).
 
 ## 5. Fora da fase 3
 
@@ -332,3 +332,46 @@ Detalhadas em 2026-12-05. A decisão do usuário está na seção 3 (faltou um p
 - **Banco (pgTAP):** só pedido pago entra em separação; pronto só com tudo marcado ou em falta; entregar só pronto; faltou e cancelar só pelo administrador; faltou registra a falta sem voltar ao estoque e manda devolver o valor do item; cancelar estorna as saídas nos mesmos lotes e manda devolver o que falta; atrasado depois de 7 dias; a procura pelo número com e-mail errado não acha; o visitante não lê pedidos.
 - **Tela (Playwright, com o Mercado Pago e o Resend de mentira):** a lista com abas e o aviso no Início; separar marcando e o pronto que manda o e-mail; entregar; faltou um item com devolução parcial e o e-mail; cancelar e devolver com o estoque de volta; a página do cliente com a faixa da situação; procurar pedido.
 - **Visual:** a tela Pedidos e o pedido para separar conferidos contra o Figma, no computador e no celular.
+
+## 18. Regras da 3.4 Abrir ao público
+
+Detalhadas em 2026-12-05. Decisão do usuário: a abertura espera ele poder pagar a **Vercel Pro** (o plano grátis da Vercel não permite uso comercial) e o **Supabase Pro** (o banco grátis pausa depois de uma semana com pouco uso e permite só 2 projetos). Por isso a 3.4 **deixa tudo pronto no código e no roteiro**, e a abertura é um passo do usuário. O resto é proposta do Claude aprovada ("pode criar"). A **nota fiscal das vendas do site** continua com o contador (seção 5) e entra no roteiro só como item a conferir antes de abrir.
+
+### 18.1 Produção e modo de teste
+
+- **A1.** Uma variável **`AMBIENTE=producao`** marca o site de verdade (na Vercel, só em Production do projeto da loja). Com ela, a **entrada de teste fica desligada de vez**, mesmo que `ENTRADA_DE_TESTE=1` tenha ficado esquecida, e a faixa "Site de teste" nunca aparece. Sem ela, tudo segue como hoje.
+
+### 18.2 Google
+
+- **A2.** Uma variável **`SITE_ABERTO=1`** libera o Google, e só tem efeito junto com `AMBIENTE=producao`. Com as duas, o `robots.txt` permite as páginas da loja (início, seções, produtos e privacidade), continua bloqueando o painel, a sacola, o pedido, a busca e as rotas internas, e aponta o `sitemap.xml`; as páginas da loja deixam de pedir "não indexar" (sacola, pedido e busca continuam pedindo). Sem as duas, nada é indexado, como hoje (V28).
+- **A3.** O endereço do site vem de `NEXT_PUBLIC_SITE_URL`. Cada página de seção e de produto declara o seu **endereço oficial** (`canonical`), montado com o nome atual, para um endereço com outro nome antes do identificador não contar como outra página.
+- **A4.** A página "não encontrada" que aparece depois de a página começar a ser enviada responde com o status 200, mas o Next.js põe "não indexar" nela (comportamento documentado do Next.js 16); isso basta para o Google.
+
+### 18.3 Política de privacidade
+
+- **A5.** O texto provisório dá lugar ao texto final, em linguagem simples, com: quem trata os dados (nome da loja, **razão social** e **CNPJ** de Configurações, e o contato); que dados e para quê (nome, e-mail, celular e CPF, para o pedido, o pagamento e a retirada); a base da LGPD (execução do pedido, a pedido do cliente); quem mais recebe (Mercado Pago, o serviço de e-mail e os serviços que hospedam o site e o banco); por quanto tempo (enquanto a lei exigir guardar o registro da venda); os direitos do cliente (ver, corrigir, apagar o que a lei permitir, saber com quem foi compartilhado) e como pedir; que o site não usa cookies de propaganda (a sacola fica só no navegador). Configurações ganha o campo **Razão social**. A data da última atualização aparece no texto. O roteiro lembra de pedir ao contador (ou a um advogado) que leia o texto antes de abrir.
+
+### 18.4 Acertos para o dinheiro de verdade
+
+- **A6.** A referência do pedido enviada ao Mercado Pago passa a ser o **código do pedido** (o código secreto), e não o número sequencial; um pagamento que não traz um código conhecido é ignorado. As referências numéricas antigas, do modo de teste, continuam aceitas.
+- **A7.** As chaves que impedem devolver duas vezes ganham o **prefixo do banco** em uso, para o banco de teste e o de produção nunca se confundirem.
+- **A8.** **Limite de tentativas:** "Acompanhar pedido" e "Pagar" aceitam até **10 tentativas a cada 10 minutos** por endereço de rede; passando disso, a tela diz "Muitas tentativas. Espere alguns minutos e tente de novo."
+
+### 18.5 O dia da abertura
+
+- **A9.** O manual **"Abrir o site ao público"** traz o roteiro, na ordem, com o que conferir em cada passo:
+  1. Conferir com o contador a nota fiscal das vendas do site e o texto da política de privacidade.
+  2. Contratar a Vercel Pro e o Supabase Pro; criar o banco de produção em **São Paulo** (`sa-east-1`).
+  3. Pôr as chaves do banco de produção no GitHub e rodar "Aplicar banco na produção".
+  4. Registrar o domínio no registro.br e ligá-lo à Vercel.
+  5. Na Vercel (Production): chaves do banco de produção, `AMBIENTE=producao`, `NEXT_PUBLIC_SITE_URL` com o domínio, chave real do Mercado Pago e do Resend, `EMAIL_REMETENTE` com o domínio; apagar `ENTRADA_DE_TESTE`.
+  6. Verificar o domínio no Resend; cadastrar o endereço de avisos no Mercado Pago real.
+  7. Criar o primeiro administrador; preencher Configurações (razão social, CNPJ, endereço, horário, contato); cadastrar o catálogo real pela planilha e as fotos; dar entrada no estoque.
+  8. Fazer uma **compra real de R$ 1,00** (um produto de teste), conferir o pedido, o e-mail e a baixa no estoque, e **cancelar e devolver** pelo painel.
+  9. Só então `SITE_ABERTO=1`, publicar de novo e cadastrar o site no Google Search Console.
+
+## 19. Como saber que deu certo (3.4)
+
+- **Unitário:** com `AMBIENTE=producao`, a entrada de teste fica desligada mesmo com `ENTRADA_DE_TESTE=1`; o `robots` libera só com as duas variáveis e nunca libera o painel; o limite de tentativas conta e libera depois da janela.
+- **Banco (pgTAP):** o pagamento acha o pedido pelo código; uma referência desconhecida é ignorada; o limite de tentativas recusa a 11ª em 10 minutos; o visitante não lê as tentativas.
+- **Tela (Playwright):** a política mostra a razão social e o CNPJ de Configurações; Configurações salva a razão social; a página do produto tem o endereço oficial; o "Acompanhar pedido" recusa depois de 10 tentativas.
