@@ -579,14 +579,14 @@ isOneToOne: false
                   ]
                 },"pedido_emails": {
                   Row: {
-                    "criado_em": string,"enviado_em": string | null,"id": number,"pedido_id": number,"referencia": string,"tentativas": number,"tipo": string,"ultimo_erro": string | null
+                    "criado_em": string,"enviado_em": string | null,"id": number,"pedido_id": number,"referencia": string,"reservado_ate": string | null,"tentativas": number,"tipo": string,"ultimo_erro": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "criado_em"?: string,"enviado_em"?: string | null,"id"?: never,"pedido_id": number,"referencia"?: string,"tentativas"?: number,"tipo": string,"ultimo_erro"?: string | null
+                    "criado_em"?: string,"enviado_em"?: string | null,"id"?: never,"pedido_id": number,"referencia"?: string,"reservado_ate"?: string | null,"tentativas"?: number,"tipo": string,"ultimo_erro"?: string | null
                   }
                   Update: {
-                    "criado_em"?: string,"enviado_em"?: string | null,"id"?: never,"pedido_id"?: number,"referencia"?: string,"tentativas"?: number,"tipo"?: string,"ultimo_erro"?: string | null
+                    "criado_em"?: string,"enviado_em"?: string | null,"id"?: never,"pedido_id"?: number,"referencia"?: string,"reservado_ate"?: string | null,"tentativas"?: number,"tipo"?: string,"ultimo_erro"?: string | null
                   }
                   Relationships: [
                     {
@@ -1176,11 +1176,6 @@ isOneToOne: false
               "codigo": string,"detalhe": Json,"id": number,"itens": Json,"nome": string,"numero": number,"para": string,"referencia": string,"tipo": string,"total_centavos": number
             }[]
                            },
-"reservar_emails":
-{ Args: { "p_pedido": number }; Returns: {
-              "codigo": string,"detalhe": Json,"id": number,"itens": Json,"nome": string,"numero": number,"para": string,"referencia": string,"tipo": string,"total_centavos": number
-            }[]
-                           },
 "encerrar_contagem":
 { Args: { "p_inventario": number }; Returns: undefined
                            },
@@ -1373,6 +1368,11 @@ isOneToOne: false
 "registrar_venda":
 { Args: { "p_chave"?: string,"p_desconto_centavos": number,"p_devolvido_centavos"?: number,"p_devolvidos"?: Json,"p_itens": Json,"p_pagamentos": Json,"p_total_centavos": number }; Returns: {
               "numero": number,"troco_centavos": number,"venda_id": number
+            }[]
+                           },
+"reservar_emails":
+{ Args: { "p_pedido": number }; Returns: {
+              "codigo": string,"detalhe": Json,"id": number,"itens": Json,"nome": string,"numero": number,"para": string,"referencia": string,"tipo": string,"total_centavos": number
             }[]
                            },
 "resumo_fechamento":
