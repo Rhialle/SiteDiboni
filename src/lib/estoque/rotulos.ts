@@ -11,6 +11,7 @@ export const ROTULO_TIPO_MOVIMENTACAO: Record<string, string> = {
   venda: "Venda",
   entrada_venda_sem_saldo: "Entrada de venda sem saldo",
   entrada_troca: "Entrada de troca",
+  venda_site: "Venda no site",
 }
 
 export const ROTULO_SITUACAO_SOLICITACAO: Record<string, string> = {

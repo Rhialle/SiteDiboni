@@ -1,6 +1,6 @@
 # Loja online: o que aparece no site
 
-O site da Di Boni mostra o mesmo catálogo e o mesmo estoque do balcão. Nesta etapa (3.1, a vitrine) o cliente já vê os produtos, busca e abre a página de cada um, mas **ainda não compra**: a sacola e o pagamento chegam na próxima etapa. O site também **ainda não aparece no Google**: isso só é liberado quando a loja abrir o site ao público.
+O site da Di Boni mostra o mesmo catálogo e o mesmo estoque do balcão. O cliente vê os produtos, busca, abre a página de cada um e, desde a etapa 3.2, **compra pelo site**: põe na sacola, paga com Pix ou cartão pelo Mercado Pago e retira no balcão. A tela **Pedidos** do painel e os e-mails ao cliente chegam na etapa 3.3. O site também **ainda não aparece no Google**: isso só é liberado quando a loja abrir o site ao público.
 
 ## 1. Para o produto aparecer no site
 
@@ -57,3 +57,30 @@ Em **Configurações**, a parte **Loja online** tem:
 ## 6. Site de teste
 
 Enquanto o sistema usa o banco de teste, o site mostra no alto a faixa **"Site de teste: os produtos e preços não são reais"**. A equipe continua entrando no painel por **/entrar** (o link **Área da equipe**, no rodapé do site).
+
+## 7. Compras pelo site
+
+1. Na página do produto, o cliente escolhe a quantidade e clica em **Pôr na sacola**. A sacola fica guardada no navegador dele (não precisa de conta).
+2. Na **sacola**, o preço já sai pela faixa ("Leve mais 1 e cada um sai por R$ 13,50"). Produto que acabou aparece como **Acabou na loja** e só pode ser tirado. Se o cliente pede mais do que a loja tem, aparece **"Não temos essa quantidade agora"**, sem dizer quanto tem.
+3. Em **Seus dados e pagamento**, ele informa o nome de quem vai retirar, e-mail, celular e CPF, escolhe **Pix** ou **cartão de crédito** (só à vista) e aceita a política de privacidade.
+4. Ao clicar em **Pagar**, o sistema confere de novo o preço e o estoque e cria o **pedido**, com número a partir de 1001. O pedido vale **30 minutos**. Nada sai do estoque ainda: não há reserva.
+5. O cliente paga na página do **Mercado Pago** e volta para a página do pedido:
+   - **Pedido pago!** Os produtos saem do estoque na hora, só dos lotes com a validade mínima do site.
+   - **Esperando o seu Pix:** a página confere sozinha até o Pix cair.
+   - **O pagamento não foi aprovado:** o cliente tenta de novo no mesmo pedido.
+   - Passados os 30 minutos sem pagar, o pedido **venceu** e nada é cobrado.
+6. **Se o produto acabou antes de o pagamento ser aprovado** (vendido no balcão, por exemplo), o sistema **devolve o valor inteiro sozinho** pelo Mercado Pago, e o pedido aparece como **Não deu para separar**. O estoque nunca fica negativo.
+
+No **histórico do estoque**, a saída aparece como **Venda no site**, com o número do pedido, feita pela **Loja online**. Os pedidos pagos contam nos **mais pedidos** do site.
+
+## 8. Ligar o Mercado Pago (você faz)
+
+O sistema nunca vê nem guarda as chaves. Sem elas, o botão de pagar mostra "O pagamento online ainda não está ligado".
+
+1. Entre em **mercadopago.com.br/developers** com uma conta do Mercado Pago (para os testes, pode ser a pessoal) e crie uma aplicação do tipo **Checkout Pro**.
+2. Em **Credenciais de teste**, copie o **Access Token**. Em **Webhooks**, copie a **assinatura secreta**.
+3. Na Vercel, em **Settings → Environment Variables** do projeto, crie `MERCADO_PAGO_ACCESS_TOKEN` (o Access Token) e `MERCADO_PAGO_WEBHOOK_SECRET` (a assinatura secreta), em **Preview** e **Production**, e publique de novo.
+4. No Mercado Pago, em **Webhooks**, cadastre o endereço de avisos `https://<endereço do site>/api/mercado-pago/aviso`, com o evento **Pagamentos**.
+5. Teste com as **contas de teste** e os **cartões de teste** do Mercado Pago: o nome do titular **APRO** aprova, **OTHE** recusa.
+
+As chaves de verdade (não as de teste) só entram quando a loja abrir o site ao público (etapa 3.4).

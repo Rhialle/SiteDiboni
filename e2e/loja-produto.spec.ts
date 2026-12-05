@@ -73,7 +73,8 @@ test("a página do produto mostra trilha, selos, etiqueta, faixas, escolhas e Co
   const cor = page.getByRole("group", { name: "Cor" })
   await expect(cor.getByRole("button", { name: "Rosa" })).toBeDisabled()
   await expect(page.getByText("Tem na loja", { exact: true })).toBeVisible()
-  await expect(page.getByRole("button", { name: /Pôr na sacola/ })).toHaveCount(0)
+  // 3.2 (S1): a forma disponível tem a quantidade e o Pôr na sacola.
+  await expect(page.getByRole("button", { name: "Pôr na sacola" })).toBeVisible()
   await expect(page.getByRole("list", { name: "Combina com" }).getByText("Granulado colorido")).toBeVisible()
 })
 

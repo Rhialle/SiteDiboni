@@ -390,3 +390,9 @@ export async function ncmTeste(produtoId: string): Promise<void> {
   const { error } = await admin.from("produtos").update({ ncm: "18069000" }).eq("id", produtoId)
   if (error) throw error
 }
+
+// Fase 3.2: muda o preço de uma forma, como a loja faria no painel.
+export async function mudarPrecoFormaTeste(formaId: string, precoCentavos: number): Promise<void> {
+  const { error } = await admin.from("formas_venda").update({ preco_centavos: precoCentavos }).eq("id", formaId)
+  if (error) throw error
+}

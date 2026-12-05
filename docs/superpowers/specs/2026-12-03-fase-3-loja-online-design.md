@@ -29,6 +29,9 @@ Abrir a Di Boni na internet: o cliente vê os produtos, escolhe, paga no site (P
 | Site **muito bonito**, com estudo de cores e de design; telas desenhadas **no Figma**, sem maquetes em HTML | 2026-11-29 |
 | Preço das porções de granel **digitado à mão** | 2026-12-03 |
 | Direção visual: mistura de **"Balões"** (topo roxo, produtos em balões) com **"Vitrine com etiqueta"** (preço numa etiqueta, como na prateleira) | 2026-11-29 |
+| Cartão de crédito só **à vista**, sem parcelamento | 2026-12-04 |
+| Pedido do site **sem valor mínimo** | 2026-12-04 |
+| As regras da 3.2 propostas pelo Claude (seção 14) ("pode criar") | 2026-12-04 |
 
 As escolhas do Claude que o usuário não corrigiu estão marcadas "(escolha do Claude)" no texto, e a lista está na seção 13.
 
@@ -41,7 +44,7 @@ As escolhas do Claude que o usuário não corrigiu estão marcadas "(escolha do 
 | **3.3 Pedidos e retirada** | tela Pedidos no painel e avisos no Início, separar, Pronto para retirar, Retirado, atrasados, cancelar e devolver, devolução automática, e-mails, página "Acompanhar pedido" |
 | **3.4 Abrir ao público** | política de privacidade, endereço próprio do site, conta real no Mercado Pago, banco de produção, liberar o Google |
 
-Cada parte tem o seu plano. Esta especificação detalha a **3.1**. As partes 3.2 a 3.4 trazem as regras já decididas (seção 7) e ganham os detalhes antes do plano de cada uma.
+Cada parte tem o seu plano. Esta especificação detalha a **3.1** (seção 8) e a **3.2** (seção 14). As partes 3.3 e 3.4 trazem as regras já decididas (seção 7) e ganham os detalhes antes do plano de cada uma.
 
 ## 5. Fora da fase 3
 
@@ -217,3 +220,58 @@ Cada parte tem o seu plano. Esta especificação detalha a **3.1**. As partes 3.
 11. O cadastro das porções entra na 3.1, e a porção aparece também no balcão (V4a).
 12. A venda do site sai só dos lotes que contam para o site (V8a).
 13. A descrição da seção é um campo novo e opcional; cores e desenhos das seções ficam no código (V15).
+
+## 14. Regras da 3.2 Sacola e pagamento
+
+Detalhadas em 2026-12-04. As decisões do usuário estão na seção 3; o resto é proposta do Claude que o usuário aprovou ("pode criar"). Telas de referência no Figma, página "Produto e compra": Sacola, Seus dados e pagamento, Pedido confirmado, Pagamento não aprovado e Esperando o Pix.
+
+### 14.1 Sacola
+
+- **S1.** A página do produto ganha a **quantidade** (de 1 a 999) e o botão **Pôr na sacola** (magenta, G15) para a forma escolhida, se ela estiver disponível. Forma esgotada não tem o botão. O topo do site mostra a sacola com o número de itens.
+- **S2.** Sem conta, a sacola fica **guardada no navegador** do cliente (forma e quantidade). Preço e disponibilidade são lidos do banco cada vez que a sacola aparece, nunca do que ficou guardado.
+- **S3.** Cada linha da sacola mostra a quantidade, o preço de cada um pela faixa (V10) e o total da linha. Se a forma tem uma faixa seguinte, aparece a dica "Leve mais N e cada um sai por R$ X".
+- **S4.** Item que esgotou ou saiu do site fica marcado e **só pode ser tirado**. Quantidade maior do que a loja tem aparece como "Não temos essa quantidade agora", **sem dizer quanto tem** (G2). Enquanto houver um desses, a sacola não segue para o pagamento.
+
+### 14.2 Seus dados
+
+- **S5.** Sem conta (G12): **nome de quem vai retirar**, **e-mail**, **celular** (com DDD) e **CPF**, este conferido pelos dígitos. Mais a caixa de **aceite da política de privacidade** (G13). Na 3.2 a página `/privacidade` tem um texto provisório; o texto final entra na 3.4.
+- **S6.** Os dados do cliente ficam só no pedido. Nenhum visitante lê pedidos: as tabelas ficam fechadas, como as do catálogo (V29).
+
+### 14.3 Pagar
+
+- **S7.** Ao pagar, o servidor **recalcula os preços no banco** (forma, faixas) e confere o **saldo vendável do site** (V7) de cada variação, somando as linhas da mesma variação. Se o total mudou desde a sacola, a sacola volta com os preços novos e o aviso "Os preços mudaram"; se falta produto, volta com a linha marcada (S4).
+- **S8.** Com tudo certo, nasce o **pedido** "Aguardando pagamento", com número próprio (a partir de 1001, separado das vendas do balcão), um código secreto para a página do pedido e **validade de 30 minutos**. O preço fica o do momento em que o cliente clicou em pagar. O estoque **não é reservado** (G1).
+- **S9.** O cliente vai para a **página do Mercado Pago** (Checkout Pro) e volta para a página do pedido. No Mercado Pago aparecem só **Pix** e **cartão de crédito à vista** (sem boleto, débito nem parcelas). O pedido vai como um item só ("Pedido nº 1046 na Di Boni") com o total, para não haver diferença de centavos.
+
+### 14.4 Quando o Mercado Pago responde
+
+- **S10.** O aviso do Mercado Pago chega num endereço do site. O site **confere a assinatura** do aviso e **pergunta ao Mercado Pago** pelo pagamento; nunca confia no que o aviso diz. A página de volta do cliente faz a mesma pergunta, para o pedido andar mesmo se o aviso atrasar.
+- **S11.** **Aprovado**, do valor certo, para um pedido aguardando: os produtos **saem do estoque** pelo vencimento, **só dos lotes que contam para o site** (V8a), com o custo do momento, como uma venda; o pedido fica **Pago**, com a forma (Pix ou cartão) e a hora.
+- **S12.** **Aprovado, mas falta produto** (alguém levou no balcão ou em outro pedido): nada sai do estoque, o pedido fica **Devolvido: não deu para separar** e o site pede ao Mercado Pago a **devolução do valor inteiro** (G5). O e-mail desse caso entra na 3.3.
+- **S13.** O mesmo aviso repetido **não muda nada** (cada pagamento é tratado uma vez só). Um segundo pagamento aprovado para um pedido que já foi pago, ou um pagamento de valor diferente do pedido, é **devolvido**.
+- **S14.** **Recusado:** o pedido continua aguardando enquanto vale, e o cliente pode **tentar de novo** no mesmo pedido. **Pendente** (Pix gerado e não pago): o pedido continua aguardando.
+- **S15.** Passados os 30 minutos sem pagamento, o pedido aparece como **Não pago** e nada sai do estoque. Um Pix gerado antes e pago depois ainda é aceito, pelas regras S11 e S12.
+
+### 14.5 Páginas de volta
+
+- **S16.** A página do pedido (`/pedido/<código>`) mostra, conforme a situação:
+  - **Pedido pago!** (número na etiqueta, o que comprou, como retirar, endereço e horário de Configurações). A sacola do navegador é esvaziada.
+  - **Esperando o seu Pix:** confere o pagamento sozinha a cada poucos segundos, com "Abrir o Pix de novo" e "Pagar com cartão".
+  - **O pagamento não foi aprovado:** "Tentar de novo com cartão" e "Pagar com Pix".
+  - **Não pago** (venceu): "Montar a sacola de novo".
+  - **Devolvido: não deu para separar.**
+- **S17.** Até a 3.3, a página não promete e-mail ("Mandamos a confirmação" fica de fora) e não tem "Acompanhar meu pedido".
+
+### 14.6 Loja, chaves e testes
+
+- **S18.** Os **mais pedidos** (V13) passam a contar também os pedidos pagos do site.
+- **S19.** No histórico do estoque, a saída aparece como venda do site, com o número do pedido e "Loja online" no lugar de quem fez. A tela Pedidos do painel é da 3.3.
+- **S20.** As chaves do Mercado Pago (de teste até a 3.4) ficam só no servidor, em variáveis que **o usuário cola na Vercel**; o Claude nunca vê nem guarda chaves. Sem elas, o botão de pagar mostra "O pagamento online ainda não está ligado".
+- **S21.** Os testes automáticos usam um **Mercado Pago de mentira**, que aprova, recusa, deixa pendente e devolve. O teste no modo de teste de verdade fica para quando as chaves estiverem na Vercel.
+
+## 15. Como saber que deu certo (3.2)
+
+- **Banco (pgTAP):** o pedido recalcula o preço e confere o saldo do site; a aprovação tira só dos lotes que contam para o site; aprovação sem saldo devolve e não mexe no estoque; o mesmo pagamento duas vezes não tira duas vezes; segundo pagamento e valor diferente são devolvidos; um visitante não lê pedidos nem chama as funções de pagamento.
+- **Concorrência:** dois pedidos aprovados ao mesmo tempo para a última unidade: um fica pago, o outro devolvido, e o saldo nunca fica negativo.
+- **Tela (Playwright, com o Mercado Pago de mentira):** pôr na sacola, mudar a quantidade, dica da faixa, item esgotado só sai; dados com CPF inválido; pagar e ver Pedido pago com o estoque baixado; recusado e tentar de novo; Pix pendente que depois aprova; preço que mudou; última unidade vendida no balcão antes da aprovação (devolvido).
+- **Visual:** sacola, seus dados e as páginas de volta conferidas contra o Figma, no computador e no celular.

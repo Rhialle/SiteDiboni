@@ -6,7 +6,7 @@ import { EtiquetaPreco } from "./etiqueta-preco"
 
 const FUNDOS = ["bg-rosa-confeito", "bg-ceu", "bg-lilas", "bg-creme-sol"]
 
-// Cartão da vitrine: foto, nome, embalagem e o preço na etiqueta. Sem sacola na 3.1 (V25).
+// Cartão da vitrine: foto, nome, embalagem e o preço na etiqueta. A sacola fica na página do produto.
 export function CartaoProduto({ produto, indice = 0 }: { produto: ProdutoNaLista; indice?: number }) {
   const esgotado = !produto.disponivel
   return (

@@ -1,5 +1,13 @@
 import { defineConfig, devices } from "@playwright/test"
 
+// Valores falsos e públicos: o site fala com o Mercado Pago de mentira, nunca com o de verdade.
+export const MERCADO_PAGO_DE_TESTE = {
+  MERCADO_PAGO_API_URL: "http://localhost:3005",
+  MERCADO_PAGO_ACCESS_TOKEN: "teste-falso",
+  MERCADO_PAGO_WEBHOOK_SECRET: "segredo-de-teste",
+  NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
+}
+
 // Os testes de tela usam o mesmo banco local, então rodam um de cada vez.
 export default defineConfig({
   testDir: "e2e",
@@ -24,11 +32,21 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    // No CI o build já foi feito no passo anterior.
-    command: process.env.CI ? "npm run start" : "npm run build && npm run start",
-    url: "http://localhost:3000/entrar",
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-  },
+  webServer: [
+    {
+      // Mercado Pago de mentira (fase 3.2): pagamentos, avisos e devoluções dos testes.
+      command: "node e2e/apoio/mercado-pago-falso.mjs",
+      url: "http://localhost:3005/",
+      reuseExistingServer: !process.env.CI,
+      env: { MERCADO_PAGO_WEBHOOK_SECRET: MERCADO_PAGO_DE_TESTE.MERCADO_PAGO_WEBHOOK_SECRET },
+    },
+    {
+      // No CI o build já foi feito no passo anterior.
+      command: process.env.CI ? "npm run start" : "npm run build && npm run start",
+      url: "http://localhost:3000/entrar",
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+      env: MERCADO_PAGO_DE_TESTE,
+    },
+  ],
 })

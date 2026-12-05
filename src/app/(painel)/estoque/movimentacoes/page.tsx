@@ -153,7 +153,7 @@ async function Movimentacoes({ searchParams }: Pick<PageProps<"/estoque/moviment
                   </td>
                   <td className="px-4 py-3">{m.motivo}</td>
                   <td className="px-4 py-3">
-                    {m.usuario ?? "—"}
+                    {m.usuario ?? (m.tipo === "venda_site" ? "Loja online" : "—")}
                     {m.aprovado_por_nome ? ` (aprovado por ${m.aprovado_por_nome})` : ""}
                   </td>
                   {administrador ? (

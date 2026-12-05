@@ -4,6 +4,8 @@ import type { ReactNode } from "react"
 
 import { MarcaDiBoni } from "@/components/marca/monograma"
 
+import { BotaoSacola } from "./botao-sacola"
+
 // Faixa de confiança, topo roxo com a busca e rodapé: em volta de todas as páginas da loja.
 export function FaixaConfianca() {
   const itens = [
@@ -46,6 +48,9 @@ export function TopoLoja({ busca }: { busca: ReactNode }) {
             Como funciona
           </Link>
         </nav>
+        <div className="ml-auto sm:ml-0">
+          <BotaoSacola />
+        </div>
       </div>
     </header>
   )

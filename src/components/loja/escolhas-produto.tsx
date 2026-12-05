@@ -8,6 +8,7 @@ import { precoPorUnidade } from "@/lib/loja/preco-unidade"
 import type { FormaNoSite, VariacaoNoSite } from "@/lib/loja/vitrine"
 
 import { EtiquetaPreco } from "./etiqueta-preco"
+import { PorNaSacola } from "./por-na-sacola"
 
 function formaInicial(v: VariacaoNoSite): FormaNoSite {
   const disponiveis = v.formas.filter((f) => f.disponivel)
@@ -41,7 +42,8 @@ function Opcao({ nome, escolhida, esgotada, aoEscolher }: { nome: string; escolh
   )
 }
 
-// Preço na etiqueta, faixas, variação e embalagem (V23–V25). Na 3.1 ainda sem quantidade nem sacola.
+// Preço na etiqueta, faixas, variação e embalagem (V23, V24) e, na forma disponível, a quantidade e
+// "Pôr na sacola" (S1).
 export function EscolhasProduto({ variacoes, porPeso }: { variacoes: VariacaoNoSite[]; porPeso: boolean }) {
   const inicial = variacoes.find((v) => v.disponivel) ?? variacoes[0]
   const [variacao, setVariacao] = useState(inicial)
@@ -121,6 +123,8 @@ export function EscolhasProduto({ variacoes, porPeso }: { variacoes: VariacaoNoS
           </div>
         </div>
       ) : null}
+
+      {forma.disponivel ? <PorNaSacola key={forma.id} formaId={forma.id} /> : null}
 
       <ul className="flex flex-col gap-3 rounded-3xl border-[1.5px] border-borda-loja p-5">
         <li className="flex items-center gap-3 font-semibold">

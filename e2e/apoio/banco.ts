@@ -7,6 +7,9 @@ const ENDERECO = "postgresql://postgres:postgres@127.0.0.1:54322/postgres"
 // O inventário, as notas e os fornecedores apontam para as variações e os lotes, como o estoque: saem
 // juntos, antes do catálogo.
 export const TABELAS_DO_ESTOQUE = [
+  "public.pedido_pagamentos",
+  "public.pedido_itens",
+  "public.pedidos",
   "public.venda_devolucoes",
   "public.venda_pagamentos",
   "public.venda_itens",
@@ -246,5 +249,27 @@ export async function trocaTeste(
     )
     await conexao.query("commit")
     return Number(rows[0].numero)
+  })
+}
+
+// Fase 3.2: os pedidos do site, para os testes conferirem o que foi gravado.
+export async function pedidosTeste(): Promise<{ numero: number; situacao: string; total_centavos: number; codigo: string }[]> {
+  return comoDono(async (conexao) => {
+    const r = await conexao.query("select numero::int, situacao::text, total_centavos, codigo::text from public.pedidos order by id")
+    return r.rows
+  })
+}
+
+export async function saldoDaVariacaoTeste(variacaoId: string): Promise<number> {
+  return comoDono(async (conexao) => {
+    const r = await conexao.query("select coalesce(sum(quantidade), 0)::int as saldo from public.saldos where variacao_id = $1", [variacaoId])
+    return r.rows[0].saldo
+  })
+}
+
+export async function saidasDoSiteTeste(): Promise<number> {
+  return comoDono(async (conexao) => {
+    const r = await conexao.query("select count(*)::int as total from public.movimentacoes where tipo = 'venda_site'")
+    return r.rows[0].total
   })
 }
