@@ -276,3 +276,44 @@ export async function saidasDoSiteTeste(): Promise<number> {
     return r.rows[0].total
   })
 }
+
+// Fase 3.3: um pedido do site já pago, criado como o servidor faz (criar e aprovar).
+export async function pedidoPagoTeste(
+  itens: { formaId: string; quantidade: number }[],
+  totalCentavos: number,
+  email = "ana@exemplo.test",
+): Promise<{ id: number; numero: number; codigo: string }> {
+  return comoDono(async (conexao) => {
+    const r = await conexao.query(
+      "select pedido_id::int as id, numero::int, codigo::text from public.criar_pedido($1::jsonb, $2::jsonb, $3)",
+      [
+        JSON.stringify(itens.map((i) => ({ forma_id: i.formaId, quantidade: i.quantidade }))),
+        JSON.stringify({ nome: "Ana Teste", email, celular: "11987654321", cpf: "52998224725", aceitou_politica: true }),
+        totalCentavos,
+      ],
+    )
+    const pedido = r.rows[0]
+    await conexao.query("select public.registrar_pagamento_site($1, $2, 'approved', $3, 'pix')", [pedido.id, `T-${pedido.id}`, totalCentavos])
+    return pedido
+  })
+}
+
+// Põe o pedido pronto há N dias (para testar o Atrasado).
+export async function prontoHaDiasTeste(pedidoId: number, dias: number): Promise<void> {
+  await comoDono((conexao) =>
+    conexao.query(
+      "update public.pedido_itens set separado_em = now() where pedido_id = $1; update public.pedidos set situacao = 'pronto', pronto_em = now() - make_interval(days => $2) where id = $1",
+      [pedidoId, dias],
+    ),
+  )
+}
+
+// Muda a situação do pedido direto (para os testes da página do cliente).
+export async function situacaoDoPedidoTeste(pedidoId: number, situacao: "retirado" | "cancelado", motivo?: string): Promise<void> {
+  await comoDono((conexao) =>
+    conexao.query(
+      "update public.pedidos set situacao = $2::public.situacao_pedido, pronto_em = coalesce(pronto_em, now()), retirado_em = case when $2 = 'retirado' then now() end, cancelado_em = case when $2 = 'cancelado' then now() end, motivo_cancelamento = $3 where id = $1",
+      [pedidoId, situacao, motivo ?? null],
+    ),
+  )
+}

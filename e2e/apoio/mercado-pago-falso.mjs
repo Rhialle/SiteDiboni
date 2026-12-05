@@ -11,8 +11,11 @@ const BASE = `http://localhost:${PORTA}`
 let preferencias = new Map()
 let pagamentos = new Map()
 let devolucoes = []
+let devolucoesComValor = []
 let proximoPagamento = 1
 let devolucoesFalham = false
+let emails = []
+let emailsFalham = false
 
 function json(res, status, corpo) {
   res.writeHead(status, { "Content-Type": "application/json" })
@@ -125,8 +128,10 @@ const servidor = createServer(async (req, res) => {
     if (!pagamento) return json(res, 404, {})
     if (devolucoesFalham) return json(res, 500, { message: "fora do ar" })
     if (pagamento.status === "refunded") return json(res, 400, { cause: [{ code: 4296 }] })
-    pagamento.status = "refunded"
+    const corpo = await lerCorpo(req)
+    if (corpo.amount === undefined) pagamento.status = "refunded"
     devolucoes.push(devolucao[1])
+    devolucoesComValor.push({ pagamento: devolucao[1], valor: corpo.amount ?? null })
     return json(res, 201, { id: devolucoes.length, payment_id: Number(devolucao[1]), status: "approved" })
   }
 
@@ -152,12 +157,29 @@ const servidor = createServer(async (req, res) => {
     return json(res, 200, { devolucoesFalham })
   }
   if (req.method === "GET" && caminho === "/__teste/devolucoes") return json(res, 200, devolucoes)
+  if (req.method === "GET" && caminho === "/__teste/devolucoes-com-valor") return json(res, 200, devolucoesComValor)
+
+  // Resend de mentira (fase 3.3): guarda os e-mails para os testes conferirem.
+  if (req.method === "POST" && caminho === "/emails") {
+    if (emailsFalham) return json(res, 500, { message: "fora do ar" })
+    const corpo = await lerCorpo(req)
+    emails.push({ to: corpo.to, subject: corpo.subject, html: corpo.html })
+    return json(res, 200, { id: `email-${emails.length}` })
+  }
+  if (req.method === "GET" && caminho === "/__teste/emails") return json(res, 200, emails)
+  if (req.method === "POST" && caminho === "/__teste/emails-falham") {
+    emailsFalham = (await lerCorpo(req)).falhar === true
+    return json(res, 200, { emailsFalham })
+  }
   if (req.method === "GET" && caminho === "/__teste/pagamentos") return json(res, 200, [...pagamentos.values()])
   if (req.method === "POST" && caminho === "/__teste/limpar") {
     preferencias = new Map()
     pagamentos = new Map()
     devolucoes = []
+    devolucoesComValor = []
     devolucoesFalham = false
+    emails = []
+    emailsFalham = false
     return json(res, 200, {})
   }
   if (req.method === "GET" && caminho === "/") return json(res, 200, { ok: true })
