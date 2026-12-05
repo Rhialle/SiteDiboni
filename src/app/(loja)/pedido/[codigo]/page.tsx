@@ -4,10 +4,11 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Suspense, type ReactNode } from "react"
 
+import { FaixaSituacao } from "@/components/loja/faixa-situacao"
 import { formatarMoeda } from "@/lib/formatacao"
 import { dadosDaLoja } from "@/lib/loja/vitrine"
 import { MENSAGENS } from "@/lib/mensagens"
-import { concluirDevolucoes, processarPagamento } from "@/lib/pagamento/processar"
+import { atualizarPedidoPeloCodigo, processarPagamento } from "@/lib/pagamento/processar"
 import { criarClientePublico } from "@/lib/supabase/publico"
 
 import { tentarDeNovo } from "./acoes"
@@ -24,8 +25,11 @@ type PedidoPublico = {
   forma_pagamento: "pix" | "cartao_credito" | null
   link_pix: string | null
   devolucao_pendente: boolean
-  situacao: "pago" | "devolvido" | "esperando_pix" | "nao_pago" | "recusado" | "aguardando"
-  itens: { prefixo: string; nome: string; detalhe: string; quantidade: number; total_centavos: number }[]
+  situacao: "pago" | "devolvido" | "esperando_pix" | "nao_pago" | "recusado" | "aguardando" | "pronto" | "atrasado" | "retirado" | "cancelado"
+  motivo_cancelamento: string | null
+  devolvido_centavos: number
+  pago_em: string | null
+  itens: { prefixo: string; nome: string; detalhe: string; quantidade: number; total_centavos: number; faltou?: boolean }[]
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -53,9 +57,8 @@ async function ConteudoPedido({ params, searchParams }: Props) {
     )
   }
 
-  await concluirDevolucoes(codigo).catch((erro: unknown) =>
-    console.error("Devolução pendente:", erro instanceof Error ? erro.message : erro),
-  )
+  // P15, P17: abrir a página tenta de novo devoluções e e-mails pendentes.
+  await atualizarPedidoPeloCodigo(codigo)
 
   const { data, error } = await criarClientePublico().rpc("pedido_publico", { p_codigo: codigo })
   if (error) throw error
@@ -76,6 +79,9 @@ async function ConteudoPedido({ params, searchParams }: Props) {
       {pedido.situacao === "aguardando" ? <Aguardando pedido={pedido} codigo={codigo} /> : null}
       {pedido.situacao === "nao_pago" ? <NaoPago pedido={pedido} /> : null}
       {pedido.situacao === "devolvido" ? <Devolvido pedido={pedido} /> : null}
+      {pedido.situacao === "pronto" || pedido.situacao === "atrasado" ? <Pronto pedido={pedido} /> : null}
+      {pedido.situacao === "retirado" ? <Retirado pedido={pedido} /> : null}
+      {pedido.situacao === "cancelado" ? <Cancelado pedido={pedido} /> : null}
     </>
   )
 }
@@ -104,10 +110,17 @@ function OQueComprou({ pedido }: { pedido: PedidoPublico }) {
         {pedido.itens.map((item) => (
           <li key={`${item.prefixo}-${item.detalhe}`} className="flex justify-between gap-3">
             <span className="text-tinta">
-              {item.quantidade} × {item.nome}
+              <span className={item.faltou ? "line-through" : ""}>
+                {item.quantidade} × {item.nome}
+              </span>
               <span className="block text-sm text-tinta-suave">{item.detalhe}</span>
+              {item.faltou ? (
+                <span className="block text-sm font-semibold text-coral">
+                  Faltou · {formatarMoeda(item.total_centavos)} {pedido.devolucao_pendente ? "a devolver" : "devolvidos"}
+                </span>
+              ) : null}
             </span>
-            <span className="font-semibold tabular-nums">{formatarMoeda(item.total_centavos)}</span>
+            <span className={`font-semibold tabular-nums ${item.faltou ? "text-tinta-suave line-through" : ""}`}>{formatarMoeda(item.total_centavos)}</span>
           </li>
         ))}
       </ul>
@@ -170,7 +183,13 @@ function Pago({ pedido }: { pedido: PedidoPublico }) {
           <PartyPopper aria-hidden className="size-7" />
         </span>
         <h1 className="font-bagel text-4xl text-uva sm:text-5xl">Pedido pago!</h1>
-        <p className="text-lg text-tinta">Obrigado, {pedido.primeiro_nome}! Agora é com a gente: vamos separar os seus produtos.</p>
+        <p className="text-lg text-tinta">
+          Obrigado, {pedido.primeiro_nome}! Mandamos a confirmação para o seu e-mail. Agora é com a gente: avisamos quando estiver pronto
+          para retirar.
+        </p>
+        <div className="w-full max-w-md">
+          <FaixaSituacao situacao="pago" />
+        </div>
         <NumeroDoPedido numero={pedido.numero} />
         <p className="flex items-center gap-2 font-semibold text-tinta">
           <Check aria-hidden className="size-5 text-menta" strokeWidth={3} />
@@ -201,7 +220,7 @@ function EsperandoPix({ pedido, codigo }: { pedido: PedidoPublico; codigo: strin
         </span>
         <h1 className="font-bagel text-4xl text-uva sm:text-5xl">Esperando o seu Pix</h1>
         <p className="text-lg text-tinta">
-          Ainda não recebemos a confirmação do Mercado Pago. Se você já pagou, pode fechar esta página: o pedido anda sozinho assim que o Pix cair.
+          Ainda não recebemos a confirmação do Mercado Pago. Se você já pagou, pode fechar esta página: avisamos por e-mail assim que o Pix cair.
         </p>
         <p role="status" className="flex items-center gap-2 text-tinta-suave">
           <RotateCcw aria-hidden className="size-4 animate-spin [animation-duration:3s]" /> Conferindo o pagamento… A página atualiza sozinha.
@@ -280,10 +299,72 @@ function Devolvido({ pedido }: { pedido: PedidoPublico }) {
     <Cartao className="items-start">
       <h1 className="font-bagel text-4xl text-uva sm:text-5xl">Não deu para separar</h1>
       <p className="text-lg text-tinta">
-        O produto acabou na loja antes da confirmação do pagamento do pedido nº {pedido.numero}.{" "}
+        {pedido.pago_em
+          ? `Os produtos do pedido nº ${pedido.numero} acabaram na loja e não deu para separar nenhum.`
+          : `O produto acabou na loja antes da confirmação do pagamento do pedido nº ${pedido.numero}.`}{" "}
         {pedido.devolucao_pendente
           ? `Estamos devolvendo o valor inteiro (${formatarMoeda(pedido.total_centavos)}) pelo Mercado Pago. Isso pode levar alguns minutos.`
           : `Devolvemos o valor inteiro (${formatarMoeda(pedido.total_centavos)}) pelo Mercado Pago.`}
+      </p>
+      <Link href="/" className="flex min-h-12 items-center rounded-full bg-magenta px-6 text-lg font-bold text-white">
+        Voltar para a loja
+      </Link>
+    </Cartao>
+  )
+}
+
+function Pronto({ pedido }: { pedido: PedidoPublico }) {
+  return (
+    <>
+      <Cartao className="items-start bg-[linear-gradient(135deg,#e0f7ec,#fff4d6)]">
+        <h1 className="font-bagel text-4xl text-uva sm:text-5xl">Pronto para retirar!</h1>
+        <p className="text-lg text-tinta">
+          {pedido.primeiro_nome}, separamos o seu pedido. No balcão, diga o número do pedido e o nome de quem vai retirar.
+        </p>
+        <NumeroDoPedido numero={pedido.numero} />
+        <div className="w-full max-w-md">
+          <FaixaSituacao situacao="pronto" />
+        </div>
+      </Cartao>
+      <div className="grid gap-6 md:grid-cols-2">
+        <OQueComprou pedido={pedido} />
+        <Suspense fallback={<div className="h-48 rounded-[28px] bg-lilas" />}>
+          <ParaRetirar />
+        </Suspense>
+      </div>
+    </>
+  )
+}
+
+function Retirado({ pedido }: { pedido: PedidoPublico }) {
+  return (
+    <>
+      <Cartao className="items-start">
+        <h1 className="font-bagel text-4xl text-uva sm:text-5xl">Pedido retirado</h1>
+        <p className="text-lg text-tinta">Obrigado por comprar na Di Boni! O pedido nº {pedido.numero} foi retirado no balcão.</p>
+        <div className="w-full max-w-md">
+          <FaixaSituacao situacao="retirado" />
+        </div>
+        <Link href="/" className="flex min-h-12 items-center rounded-full bg-magenta px-6 text-lg font-bold text-white">
+          Continuar comprando
+        </Link>
+      </Cartao>
+      <OQueComprou pedido={pedido} />
+    </>
+  )
+}
+
+function Cancelado({ pedido }: { pedido: PedidoPublico }) {
+  return (
+    <Cartao className="items-start">
+      <h1 className="font-bagel text-4xl text-uva sm:text-5xl">Pedido cancelado</h1>
+      <p className="text-lg text-tinta">
+        O pedido nº {pedido.numero} foi cancelado{pedido.motivo_cancelamento ? `: ${pedido.motivo_cancelamento}` : "."}
+      </p>
+      <p className="text-lg text-tinta">
+        {pedido.devolucao_pendente
+          ? "Estamos devolvendo o valor pelo Mercado Pago. Isso pode levar alguns minutos."
+          : `Devolvemos ${formatarMoeda(pedido.devolvido_centavos || pedido.total_centavos)} pelo Mercado Pago.`}
       </p>
       <Link href="/" className="flex min-h-12 items-center rounded-full bg-magenta px-6 text-lg font-bold text-white">
         Voltar para a loja

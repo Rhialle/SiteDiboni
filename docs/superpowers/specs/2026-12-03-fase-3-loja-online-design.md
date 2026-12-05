@@ -32,6 +32,8 @@ Abrir a Di Boni na internet: o cliente vê os produtos, escolhe, paga no site (P
 | Cartão de crédito só **à vista**, sem parcelamento | 2026-12-04 |
 | Pedido do site **sem valor mínimo** | 2026-12-04 |
 | As regras da 3.2 propostas pelo Claude (seção 14) ("pode criar") | 2026-12-04 |
+| Faltou um produto na hora de separar: **devolve só o que faltou** e o cliente leva o resto | 2026-12-05 |
+| As regras da 3.3 propostas pelo Claude (seção 16) ("pode criar") | 2026-12-05 |
 
 As escolhas do Claude que o usuário não corrigiu estão marcadas "(escolha do Claude)" no texto, e a lista está na seção 13.
 
@@ -44,7 +46,7 @@ As escolhas do Claude que o usuário não corrigiu estão marcadas "(escolha do 
 | **3.3 Pedidos e retirada** | tela Pedidos no painel e avisos no Início, separar, Pronto para retirar, Retirado, atrasados, cancelar e devolver, devolução automática, e-mails, página "Acompanhar pedido" |
 | **3.4 Abrir ao público** | política de privacidade, endereço próprio do site, conta real no Mercado Pago, banco de produção, liberar o Google |
 
-Cada parte tem o seu plano. Esta especificação detalha a **3.1** (seção 8) e a **3.2** (seção 14). As partes 3.3 e 3.4 trazem as regras já decididas (seção 7) e ganham os detalhes antes do plano de cada uma.
+Cada parte tem o seu plano. Esta especificação detalha a **3.1** (seção 8), a **3.2** (seção 14) e a **3.3** (seção 16). A parte 3.4 traz as regras já decididas (seção 7) e ganha os detalhes antes do plano.
 
 ## 5. Fora da fase 3
 
@@ -275,3 +277,58 @@ Detalhadas em 2026-12-04. As decisões do usuário estão na seção 3; o resto 
 - **Concorrência:** dois pedidos aprovados ao mesmo tempo para a última unidade: um fica pago, o outro devolvido, e o saldo nunca fica negativo.
 - **Tela (Playwright, com o Mercado Pago de mentira):** pôr na sacola, mudar a quantidade, dica da faixa, item esgotado só sai; dados com CPF inválido; pagar e ver Pedido pago com o estoque baixado; recusado e tentar de novo; Pix pendente que depois aprova; preço que mudou; última unidade vendida no balcão antes da aprovação (devolvido).
 - **Visual:** sacola, seus dados e as páginas de volta conferidas contra o Figma, no computador e no celular.
+
+## 16. Regras da 3.3 Pedidos e retirada
+
+Detalhadas em 2026-12-05. A decisão do usuário está na seção 3 (faltou um produto: devolve só o que faltou); o resto é proposta do Claude que o usuário aprovou ("pode cria"). Telas de referência no Figma: "Acompanhar pedido", "Procurar pedido", a "Faixa da situação" e os quatro e-mails (página "Produto e compra"); "Pedidos no painel" (lista, pedido para separar, cancelar e devolver, celular), no estilo do painel (DESIGN.md).
+
+### 16.1 Situações do pedido pago
+
+- **P1.** Depois de pago (S11), o pedido passa por: **Separando** → **Pronto para retirar** → **Retirado**. Fora do caminho: **Cancelado** (pelo administrador) e **Devolvido: não deu para separar** (S12, ou quando faltou tudo). **Atrasado** não é uma situação gravada: é o pronto há mais de **7 dias** sem retirada (G10).
+- **P2.** Cada mudança guarda quem fez e quando, e aparece no **histórico** do pedido.
+
+### 16.2 Tela Pedidos (painel)
+
+- **P3.** Tela nova **Pedidos** no menu, com as abas **Para separar**, **Prontos**, **Atrasados** (em vermelho), **Retirados** e **Cancelados**, cada uma com o número de pedidos. Cada linha: número, nome de quem vai retirar, quantidade de itens, total, pago em, situação (selo) e a ação (Separar, Entregar ou Abrir).
+- **P4.** No **Início**, o aviso "N pedido(s) do site para separar" para todos e "N pedido(s) atrasado(s)" para o administrador.
+- **P5.** A funcionária e o administrador **separam** e **entregam**. **Faltou** e **Cancelar e devolver** são **só do administrador**.
+
+### 16.3 Separar
+
+- **P6.** A tela do pedido lista os produtos (foto, nome, variação, forma e quantidade) com uma **caixa de marcar** cada um e o progresso "N de M separados". As marcas ficam gravadas: outra pessoa pode continuar a separação.
+- **P7.** **Pronto para retirar · avisar o cliente** só liga quando todos os itens estão marcados ou saíram por falta. Ao marcar pronto, o cliente recebe o e-mail "Pronto para retirar".
+- **P8.** A lateral mostra **Quem vai retirar** (nome, celular e e-mail, só no painel), **Pagamento** (Pix ou cartão, valor, pago em) e o **Histórico**.
+
+### 16.4 Faltou um produto
+
+- **P9.** O administrador marca um item como **Faltou** (decisão do usuário). O Mercado Pago **devolve só o valor daquele item** (devolução parcial) e o cliente recebe o e-mail "Não deu para separar" explicando o que faltou e quanto volta.
+- **P10.** As unidades que faltaram **não voltam ao estoque** (não estavam na prateleira): ficam registradas como **"Faltou no pedido do site"**, numa lista para o administrador conferir o estoque daquele produto (como as vendas sem saldo do balcão).
+- **P11.** Se faltaram todos os itens, o pedido fica **Devolvido: não deu para separar**.
+
+### 16.5 Entregar
+
+- **P12.** No balcão, a funcionária confere o **número do pedido** e o **nome de quem vai retirar** e marca **Retirado**. Só pedido pronto (ou atrasado) pode ser entregue.
+
+### 16.6 Cancelar e devolver
+
+- **P13.** Só o administrador, com **motivo** obrigatório e uma confirmação que mostra o valor, o que acontece e o botão "Cancelar e devolver R$ X". Vale para pedido separando, pronto ou atrasado (não para retirado).
+- **P14.** O valor **ainda não devolvido** volta pelo Mercado Pago; os produtos que saíram e não faltaram **voltam ao estoque nos mesmos lotes** de onde saíram (estorno das saídas); o cliente recebe o e-mail "Cancelado".
+- **P15.** Nada é cancelado sozinho (G10). Uma devolução que falha fica pendente e é tentada de novo (como na 3.2), e o painel mostra "Devolução pendente".
+
+### 16.7 E-mails
+
+- **P16.** Saem pelo **Resend** (decisão da fase 1), com o remetente da loja: **Pedido pago** (no pagamento aprovado), **Pronto para retirar**, **Cancelado** e **Não deu para separar** (devolução automática da 3.2 e faltou um produto). Seguem o Figma: 600 px, Rubik com Arial de reserva, um botão só ("Acompanhar meu pedido"), o número do pedido e o que foi comprado.
+- **P17.** Um e-mail que falha não impede a mudança do pedido: fica registrado e é tentado de novo. Cada e-mail sai uma vez só por pedido e tipo.
+- **P18.** A chave do Resend fica só no servidor, numa variável que **o usuário cola na Vercel** (o Claude nunca vê). Enquanto o site não tem endereço próprio (3.4), o Resend só entrega para o e-mail do dono da conta. Sem a chave, os e-mails não saem e o painel avisa "E-mails desligados".
+- **P19.** Os testes automáticos usam um **Resend de mentira**, que guarda os e-mails para o teste conferir.
+
+### 16.8 Acompanhar pedido
+
+- **P20.** A página do pedido (`/pedido/<código>`, link do e-mail) passa a mostrar a **faixa da situação** (Separando, Pronto, Atrasado, Retirado, Cancelado) e, no pronto, as instruções da retirada. **Procurar pedido** (`/pedido`): o cliente digita o **número** e o **e-mail da compra** e vai para a página do pedido; dados que não batem dão sempre a mesma resposta ("Não achamos um pedido com esse número e e-mail"), sem dizer qual dos dois está errado.
+- **P21.** As páginas da 3.2 voltam a prometer o e-mail ("Mandamos a confirmação para …") e o "Acompanhar meu pedido".
+
+## 17. Como saber que deu certo (3.3)
+
+- **Banco (pgTAP):** só pedido pago entra em separação; pronto só com tudo marcado ou em falta; entregar só pronto; faltou e cancelar só pelo administrador; faltou registra a falta sem voltar ao estoque e manda devolver o valor do item; cancelar estorna as saídas nos mesmos lotes e manda devolver o que falta; atrasado depois de 7 dias; a procura pelo número com e-mail errado não acha; o visitante não lê pedidos.
+- **Tela (Playwright, com o Mercado Pago e o Resend de mentira):** a lista com abas e o aviso no Início; separar marcando e o pronto que manda o e-mail; entregar; faltou um item com devolução parcial e o e-mail; cancelar e devolver com o estoque de volta; a página do cliente com a faixa da situação; procurar pedido.
+- **Visual:** a tela Pedidos e o pedido para separar conferidos contra o Figma, no computador e no celular.

@@ -1,7 +1,9 @@
 import { defineConfig, devices } from "@playwright/test"
 
-// Valores falsos e públicos: o site fala com o Mercado Pago de mentira, nunca com o de verdade.
-export const MERCADO_PAGO_DE_TESTE = {
+// Valores falsos e públicos: o site fala com o Mercado Pago e o Resend de mentira, nunca com os de verdade.
+export const SERVICOS_DE_TESTE = {
+  RESEND_API_URL: "http://localhost:3005",
+  RESEND_API_KEY: "teste-falso",
   MERCADO_PAGO_API_URL: "http://localhost:3005",
   MERCADO_PAGO_ACCESS_TOKEN: "teste-falso",
   MERCADO_PAGO_WEBHOOK_SECRET: "segredo-de-teste",
@@ -38,7 +40,7 @@ export default defineConfig({
       command: "node e2e/apoio/mercado-pago-falso.mjs",
       url: "http://localhost:3005/",
       reuseExistingServer: !process.env.CI,
-      env: { MERCADO_PAGO_WEBHOOK_SECRET: MERCADO_PAGO_DE_TESTE.MERCADO_PAGO_WEBHOOK_SECRET },
+      env: { MERCADO_PAGO_WEBHOOK_SECRET: SERVICOS_DE_TESTE.MERCADO_PAGO_WEBHOOK_SECRET },
     },
     {
       // No CI o build já foi feito no passo anterior.
@@ -46,7 +48,7 @@ export default defineConfig({
       url: "http://localhost:3000/entrar",
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
-      env: MERCADO_PAGO_DE_TESTE,
+      env: SERVICOS_DE_TESTE,
     },
   ],
 })

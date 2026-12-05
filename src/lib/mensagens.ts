@@ -151,6 +151,17 @@ export const MENSAGENS = {
   aceitePolitica: "Para continuar, aceite a política de privacidade.",
   pagamentoDesligado: "O pagamento online ainda não está ligado.",
   pagamentoFalhou: "Não deu para abrir o pagamento agora. Tente de novo.",
+  // Pedidos no painel (fase 3.3).
+  pedidoMudou: "O pedido mudou: atualize a página.",
+  marqueTodos: "Marque todos os produtos antes de avisar o cliente.",
+  informeMotivoCancelamento: "Informe o motivo do cancelamento.",
+  soAdministrador: "Só o administrador pode fazer isso.",
+  clienteAvisado: "Cliente avisado.",
+  pedidoEntregue: "Pedido entregue.",
+  faltaRegistrada: "Falta registrada.",
+  pedidoCancelado: "Pedido cancelado.",
+  faltaConferida: "Falta conferida.",
+  pedidoNaoAchado: "Não achamos um pedido com esse número e e-mail.",
 } as const
 
 export function mensagemConviteEnviado(email: string): string {
@@ -251,6 +262,8 @@ export type ContagensDoInicio = {
   vendas_sem_saldo: number
   caixas_com_diferenca: number
   caixa_aberto_desde: string | null
+  pedidos_separar: number
+  pedidos_atrasados: number
 }
 
 export type AvisoDoInicio = {
@@ -264,6 +277,8 @@ export type AvisoDoInicio = {
     | "caixaDiferenca"
     | "conferencia"
     | "caixaAberto"
+    | "pedidosSeparar"
+    | "pedidosAtrasados"
   // Número em destaque na carta e o texto que vem depois dele; a conferência não tem número.
   quantidade: number | null
   resto: string
@@ -284,6 +299,11 @@ function avisoDeContagem(
 // A conferência só aparece quando achou diferença.
 export function avisosDoInicio(c: ContagensDoInicio): AvisoDoInicio[] {
   const avisos: AvisoDoInicio[] = []
+  // Pedidos do site (fase 3.3): o cliente está esperando, então vêm primeiro.
+  if (c.pedidos_separar > 0) avisos.push(avisoDeContagem("pedidosSeparar", c.pedidos_separar, "pedido(s) do site para separar", "/pedidos"))
+  if (c.pedidos_atrasados > 0) {
+    avisos.push(avisoDeContagem("pedidosAtrasados", c.pedidos_atrasados, "pedido(s) atrasado(s)", "/pedidos?aba=atrasados"))
+  }
   if (c.vencidos > 0) avisos.push(avisoDeContagem("vencidos", c.vencidos, "lote(s) vencidos com saldo", "/alertas"))
   if (c.vencendo > 0) {
     avisos.push(avisoDeContagem("vencendo", c.vencendo, `lote(s) vencem em até ${c.faixa_maior} dias`, "/alertas"))

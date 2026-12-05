@@ -1,6 +1,6 @@
 # Loja online: o que aparece no site
 
-O site da Di Boni mostra o mesmo catálogo e o mesmo estoque do balcão. O cliente vê os produtos, busca, abre a página de cada um e, desde a etapa 3.2, **compra pelo site**: põe na sacola, paga com Pix ou cartão pelo Mercado Pago e retira no balcão. A tela **Pedidos** do painel e os e-mails ao cliente chegam na etapa 3.3. O site também **ainda não aparece no Google**: isso só é liberado quando a loja abrir o site ao público.
+O site da Di Boni mostra o mesmo catálogo e o mesmo estoque do balcão. O cliente vê os produtos, busca, abre a página de cada um e, desde a etapa 3.2, **compra pelo site**: põe na sacola, paga com Pix ou cartão pelo Mercado Pago e retira no balcão. Desde a etapa 3.3, a loja separa e entrega os pedidos na tela **Pedidos** do painel, e o cliente recebe e-mails a cada passo. O site também **ainda não aparece no Google**: isso só é liberado quando a loja abrir o site ao público.
 
 ## 1. Para o produto aparecer no site
 
@@ -84,3 +84,30 @@ O sistema nunca vê nem guarda as chaves. Sem elas, o botão de pagar mostra "O 
 5. Teste com as **contas de teste** e os **cartões de teste** do Mercado Pago: o nome do titular **APRO** aprova, **OTHE** recusa.
 
 As chaves de verdade (não as de teste) só entram quando a loja abrir o site ao público (etapa 3.4).
+
+## 9. Pedidos do site no painel
+
+A tela **Pedidos** (no menu) mostra os pedidos pagos no site, em abas: **Para separar**, **Prontos**, **Atrasados**, **Retirados** e **Cancelados**. O **Início** avisa quantos pedidos esperam separação e, para o administrador, quantos estão atrasados.
+
+1. **Separar:** abra o pedido e marque cada produto ao separar. A marca fica gravada: outra pessoa pode continuar.
+2. **Avisar o cliente:** com tudo marcado, clique em **Pronto para retirar · avisar o cliente**. O cliente recebe o e-mail "Pronto para retirar".
+3. **Entregar:** no balcão, confira o **número do pedido** e o **nome de quem vai retirar** e clique em **Entregar** e **Confirmar entrega**.
+4. **Atrasado:** pronto há mais de 7 dias sem retirada. Nada é cancelado sozinho: o administrador decide.
+
+**Só o administrador:**
+
+- **Faltou:** se um produto não está na prateleira, clique em **Faltou** no item. O cliente recebe de volta só o valor daquele item, pelo Mercado Pago, e um e-mail explicando; o resto do pedido segue. O item aparece em **Faltas para conferir**: confira o estoque daquele produto e clique em **Conferido**.
+- **Cancelar e devolver:** informe o motivo. O valor que ainda não foi devolvido volta pelo Mercado Pago, os produtos voltam ao estoque nos mesmos lotes (menos o que faltou) e o cliente recebe o e-mail de cancelado.
+
+Se o Mercado Pago ou o serviço de e-mails estiver fora do ar, o pedido muda assim mesmo: a tela mostra "Devolução pendente" ou "E-mail ao cliente pendente", e o sistema tenta de novo toda vez que o pedido é aberto. Cada e-mail sai uma vez só.
+
+O cliente acompanha o pedido pelo link do e-mail ou em **Acompanhar pedido** (rodapé do site), com o número do pedido e o e-mail da compra.
+
+## 10. Ligar os e-mails (você faz)
+
+O sistema nunca vê nem guarda a chave. Sem ela, os e-mails não saem e o pedido no painel avisa "E-mails desligados".
+
+1. Crie uma conta em **resend.com** (plano grátis).
+2. Em **API Keys**, crie uma chave com permissão de envio.
+3. Na Vercel, em **Settings → Environment Variables**, crie `RESEND_API_KEY` com a chave, em **Preview** e **Production**, e publique de novo.
+4. Até o site ter endereço próprio (etapa 3.4), o Resend só entrega e-mails para o endereço do dono da conta: use esse e-mail nas compras de teste. Depois, verifique o domínio próprio no Resend e crie `EMAIL_REMETENTE` (por exemplo, `Di Boni <pedidos@seudominio.com.br>`).

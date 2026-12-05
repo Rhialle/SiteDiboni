@@ -37,6 +37,8 @@ async function chamar(caminho: string, init: { method?: string; body?: unknown; 
     },
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
     cache: "no-store",
+    // Um serviço pendurado não pode prender a tela: desiste em 8 s e tenta de novo depois.
+    signal: AbortSignal.timeout(8000),
   })
   const corpo: unknown = await resposta.json().catch(() => null)
   return { ok: resposta.ok, status: resposta.status, corpo }
@@ -123,12 +125,13 @@ export async function consultarPagamento(id: string): Promise<PagamentoMercadoPa
   }
 }
 
-// Devolução do valor inteiro (G5, S12, S13). "Já devolvido" (4296) conta como feito.
-export async function devolverPagamento(id: string): Promise<void> {
+// Devolução do valor inteiro (G5, S12, S13) ou de parte dele (P9, P14). "Já devolvido" (4296)
+// conta como feito.
+export async function devolverPagamento(id: string, parcial?: { devolucaoId: number; valorCentavos: number }): Promise<void> {
   const r = await chamar(`/v1/payments/${encodeURIComponent(id)}/refunds`, {
     method: "POST",
-    body: {},
-    cabecalhos: { "X-Idempotency-Key": `devolucao-${id}` },
+    body: parcial ? { amount: parcial.valorCentavos / 100 } : {},
+    cabecalhos: { "X-Idempotency-Key": parcial ? `devolucao-parcial-${parcial.devolucaoId}` : `devolucao-${id}` },
   })
   if (r.ok) return
   const causas = (r.corpo as { cause?: { code?: number | string }[] } | null)?.cause ?? []

@@ -158,7 +158,9 @@ async function Movimentacoes({ searchParams }: Pick<PageProps<"/estoque/moviment
                   </td>
                   {administrador ? (
                     <td className="px-4 py-3">
-                      {m.tipo !== "estorno" ? <BotaoEstornar id={m.id} estornada={m.estornada ?? false} /> : null}
+                      {m.tipo !== "estorno" && m.tipo !== "venda_site" && m.tipo !== "devolucao_site" ? (
+                        <BotaoEstornar id={m.id} estornada={m.estornada ?? false} />
+                      ) : null}
                     </td>
                   ) : null}
                 </tr>
