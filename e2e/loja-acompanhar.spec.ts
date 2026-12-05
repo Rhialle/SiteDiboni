@@ -65,8 +65,12 @@ test("depois de 10 tentativas em 10 minutos, o Acompanhar pedido pede para esper
   for (let i = 0; i < 10; i++) {
     await page.getByLabel("Número do pedido").fill("999999")
     await page.getByLabel("E-mail da compra").fill("ninguem@exemplo.test")
-    await page.getByRole("button", { name: "Ver meu pedido" }).click()
-    await expect(page.getByRole("alert").filter({ hasText: "Não achamos um pedido com esse número e e-mail." })).toBeVisible()
+    // Espera a resposta de cada tentativa: a mensagem da anterior continua na tela.
+    await Promise.all([
+      page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/pedido")),
+      page.getByRole("button", { name: "Ver meu pedido" }).click(),
+    ])
+    await expect(page.getByRole("button", { name: "Ver meu pedido" })).toBeEnabled()
   }
   await page.getByLabel("Número do pedido").fill(String(pedido.numero))
   await page.getByLabel("E-mail da compra").fill("ana@exemplo.test")
