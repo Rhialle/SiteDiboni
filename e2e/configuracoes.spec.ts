@@ -31,6 +31,7 @@ test("dados da loja e validade mínima do site são salvos", async ({ page }) =>
   await campo(page, "Endereço da loja").fill("Rua das Festas, 100 - Centro")
   await campo(page, "Horário de funcionamento").fill("Segunda a sábado, das 8h às 18h")
   await campo(page, "Telefone ou WhatsApp").fill("(11) 3333-4444")
+  await campo(page, "Razão social").fill("Di Boni Embalagens Ltda")
   await page.getByRole("button", { name: "Salvar" }).click()
   await expect(page.getByText("Configurações salvas.")).toBeVisible()
 
@@ -39,6 +40,7 @@ test("dados da loja e validade mínima do site são salvos", async ({ page }) =>
   await expect(campo(page, "Endereço da loja")).toHaveValue("Rua das Festas, 100 - Centro")
   await expect(campo(page, "Horário de funcionamento")).toHaveValue("Segunda a sábado, das 8h às 18h")
   await expect(campo(page, "Telefone ou WhatsApp")).toHaveValue("(11) 3333-4444")
+  await expect(campo(page, "Razão social")).toHaveValue("Di Boni Embalagens Ltda")
   const salvas = await lerConfiguracoes()
   expect(salvas.dias_validade_minima_site).toBe(45)
 })
