@@ -36,6 +36,17 @@ Valores aproximados, para conferir **na página de preços de cada serviço no d
   3. Em **Actions**, abra **Aplicar banco na produção**, clique em **Run workflow** e escolha `main`.
 - **Como saber que deu certo:** o fluxo termina verde. Se ficar vermelho, mande o print ao Claude.
 
+## 3a. Fechar o cadastro e acertar o login do banco de produção
+
+Um banco novo do Supabase nasce com o cadastro aberto: qualquer pessoa poderia criar uma conta e virar funcionária, ou até administradora, antes de você. **Faça este passo antes do passo 5.**
+
+- **O que fazer:** no Supabase, no projeto `diboni-producao`:
+  1. Em **Authentication → Sign In / Providers**, **desligue "Allow new users to sign up"**. As funcionárias entram só por convite, pela tela **Usuários** do painel.
+  2. Ainda em **Sign In / Providers → Email**, ponha a senha mínima em **8** caracteres.
+  3. Em **Authentication → URL Configuration**, ponha a **Site URL** = `https://` + o seu domínio, e em **Redirect URLs** acrescente `https://` + o seu domínio + `/**`.
+  4. Em **Authentication → Emails → SMTP Settings**, ligue o SMTP próprio com o Resend (o Resend mostra os dados em **SMTP** depois de verificar o domínio, no passo 6). Sem isso, convites e "recuperar senha" não chegam.
+- **Como saber que deu certo:** "Allow new users to sign up" aparece **desligado** e a Site URL mostra o seu domínio.
+
 ## 4. Registrar o domínio e ligar à Vercel
 
 - **O que fazer:**
@@ -45,10 +56,11 @@ Valores aproximados, para conferir **na página de preços de cada serviço no d
 
 ## 5. Variáveis da Vercel (Production)
 
+- **Cuidado antes de mexer:** na Vercel, uma variável pode valer para **Production e Preview juntas**. Se ela aparecer com os dois marcados, **não edite o valor**: tire **Production** dela (as prévias continuam no banco de teste) e crie outra, com o mesmo nome, só para **Production**. Assim as prévias, que têm o modo de teste ligado, nunca apontam para o banco real.
 - **O que fazer:** em **Settings → Environment Variables**, só em **Production**:
   - troque `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SECRET_KEY` pelos do projeto de produção (em **Project Settings → API Keys** no Supabase);
   - crie `AMBIENTE` = `producao` e `NEXT_PUBLIC_SITE_URL` = `https://` + o seu domínio;
-  - **apague** `ENTRADA_DE_TESTE`;
+  - em `ENTRADA_DE_TESTE`, **desmarque Production** (ela continua nas prévias, com o banco de teste);
   - **não** crie `SITE_ABERTO` ainda.
 
   Depois, em **Deployments**, clique em **Redeploy** na última publicação.
@@ -94,5 +106,5 @@ Valores aproximados, para conferir **na página de preços de cada serviço no d
 ## Se der errado
 
 - **O Google está vendo algo que não devia:** apague `SITE_ABERTO` e faça **Redeploy**. O site continua vendendo; só o Google é bloqueado de novo.
-- **Algo quebrou depois da abertura:** na Vercel, em **Deployments**, use **Promote to Production** numa publicação anterior que funcionava, e chame o Claude.
+- **Algo quebrou depois da abertura:** na Vercel, em **Deployments**, use **Promote to Production** numa publicação anterior que funcionava, **mas só uma feita depois do passo 5** (do dia da abertura em diante). Uma publicação mais antiga volta junto com o banco de teste e o modo de teste ligado. Na dúvida, não promova: chame o Claude.
 - **Nunca** volte as variáveis do banco de Production para o banco de teste: os pedidos e os dados reais dos clientes ficariam no lugar errado.

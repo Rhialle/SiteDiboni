@@ -28,13 +28,13 @@ Em **Settings** e depois **Environment Variables**:
 | `NEXT_PUBLIC_SITE_URL` | (vazio: usa o endereço da prévia) | `https://` + o domínio da loja |
 | `AMBIENTE` | (não criar) | `producao` |
 | `SITE_ABERTO` | (não criar) | `1` só no dia de liberar o Google |
-| `ENTRADA_DE_TESTE` | `1` (modo de teste) | (apagar) |
+| `ENTRADA_DE_TESTE` | `1` (modo de teste) | (desmarcar Production) |
 | `MERCADO_PAGO_ACCESS_TOKEN` | token **de teste** | token **de produção** |
 | `MERCADO_PAGO_WEBHOOK_SECRET` | segredo dos avisos (teste) | segredo dos avisos (produção) |
 | `RESEND_API_KEY` | chave do Resend | chave do Resend |
 | `EMAIL_REMETENTE` | (vazio) | `Di Boni <pedidos@` + o domínio + `>` |
 
-**`AMBIENTE=producao`** desliga de vez os botões de entrar sem senha e a faixa "Site de teste", mesmo se `ENTRADA_DE_TESTE` ficar esquecida. **`SITE_ABERTO=1`** libera o Google, e só vale junto com `AMBIENTE=producao`. O passo a passo do dia está em [Abrir o site ao público](abrir-o-site.md).
+**`AMBIENTE=producao`** desliga de vez os botões de entrar sem senha e a faixa "Site de teste", mesmo se `ENTRADA_DE_TESTE` ficar esquecida; o sistema também desliga o modo de teste sempre que o banco não for o de teste. Cada variável que muda entre teste e produção precisa ser **uma só para Production** e outra para Preview (nunca uma para as duas). **`SITE_ABERTO=1`** libera o Google, e só vale junto com `AMBIENTE=producao`. O passo a passo do dia está em [Abrir o site ao público](abrir-o-site.md).
 
 **Por enquanto, Production usa os mesmos valores do teste**, até existir o banco de produção. Quando ele for criado:
 

@@ -4,17 +4,16 @@ import { enviarEmailsDoPedido } from "@/lib/email/pedidos"
 import { criarClienteAdmin } from "@/lib/supabase/admin"
 
 import { consultarPagamento, devolverPagamento } from "./mercado-pago"
+import { lerReferencia } from "./referencia"
 
 export type ResultadoProcessamento = "pago" | "devolver" | "nada"
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-// A6: a referência é o código do pedido; as numéricas antigas (modo de teste) ainda valem. Qualquer
-// outra coisa é de outro sistema e fica de fora.
+// A6: a referência é o código do pedido; a numérica antiga só vale fora da produção.
 async function pedidoDaReferencia(admin: ReturnType<typeof criarClienteAdmin>, referencia: string): Promise<number | null> {
-  if (/^\d{1,15}$/.test(referencia)) return Number(referencia)
-  if (!UUID.test(referencia)) return null
-  const { data } = await admin.from("pedidos").select("id").eq("codigo", referencia).maybeSingle()
+  const lida = lerReferencia(referencia)
+  if (!lida) return null
+  if ("id" in lida) return lida.id
+  const { data } = await admin.from("pedidos").select("id").eq("codigo", lida.codigo).maybeSingle()
   return data?.id ?? null
 }
 
