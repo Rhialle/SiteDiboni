@@ -59,3 +59,17 @@ test("o rodapé da loja leva ao Acompanhar pedido", async ({ page }) => {
   await page.getByRole("navigation", { name: "Rodapé" }).getByRole("link", { name: "Acompanhar pedido" }).click()
   await expect(titulo(page, "Acompanhar pedido")).toBeVisible()
 })
+
+test("depois de 10 tentativas em 10 minutos, o Acompanhar pedido pede para esperar", async ({ page }) => {
+  await page.goto("/pedido")
+  for (let i = 0; i < 10; i++) {
+    await page.getByLabel("Número do pedido").fill("999999")
+    await page.getByLabel("E-mail da compra").fill("ninguem@exemplo.test")
+    await page.getByRole("button", { name: "Ver meu pedido" }).click()
+    await expect(page.getByRole("alert").filter({ hasText: "Não achamos um pedido com esse número e e-mail." })).toBeVisible()
+  }
+  await page.getByLabel("Número do pedido").fill(String(pedido.numero))
+  await page.getByLabel("E-mail da compra").fill("ana@exemplo.test")
+  await page.getByRole("button", { name: "Ver meu pedido" }).click()
+  await expect(page.getByRole("alert").filter({ hasText: "Muitas tentativas. Espere alguns minutos e tente de novo." })).toBeVisible()
+})
