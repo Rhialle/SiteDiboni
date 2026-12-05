@@ -301,10 +301,11 @@ export async function pedidoPagoTeste(
 // Põe o pedido pronto há N dias (para testar o Atrasado).
 export async function prontoHaDiasTeste(pedidoId: number, dias: number): Promise<void> {
   await comoDono((conexao) =>
-    conexao.query(
-      "update public.pedido_itens set separado_em = now() where pedido_id = $1; update public.pedidos set situacao = 'pronto', pronto_em = now() - make_interval(days => $2) where id = $1",
-      [pedidoId, dias],
-    ),
+    conexao
+      .query("update public.pedido_itens set separado_em = now() where pedido_id = $1", [pedidoId])
+      .then(() =>
+        conexao.query("update public.pedidos set situacao = 'pronto', pronto_em = now() - make_interval(days => $2) where id = $1", [pedidoId, dias]),
+      ),
   )
 }
 

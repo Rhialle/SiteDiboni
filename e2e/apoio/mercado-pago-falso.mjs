@@ -122,10 +122,10 @@ const servidor = createServer(async (req, res) => {
     return pagamento ? json(res, 200, pagamento) : json(res, 404, { message: "not found" })
   }
 
-  const devolucao = caminho.match(/^\/v1\/payments\/(\d+)\/refunds$/)
+  // Aceita também pagamentos criados direto no banco pelos testes (ids que o falso não conhece).
+  const devolucao = caminho.match(/^\/v1\/payments\/([\w-]+)\/refunds$/)
   if (req.method === "POST" && devolucao) {
-    const pagamento = pagamentos.get(devolucao[1])
-    if (!pagamento) return json(res, 404, {})
+    const pagamento = pagamentos.get(devolucao[1]) ?? { id: devolucao[1], status: "approved" }
     if (devolucoesFalham) return json(res, 500, { message: "fora do ar" })
     if (pagamento.status === "refunded") return json(res, 400, { cause: [{ code: 4296 }] })
     const corpo = await lerCorpo(req)

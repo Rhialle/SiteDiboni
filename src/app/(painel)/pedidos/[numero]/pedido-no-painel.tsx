@@ -1,7 +1,7 @@
 "use client"
 
 import { Check, Lock } from "lucide-react"
-import { useState, useTransition } from "react"
+import { useOptimistic, useState, useTransition } from "react"
 
 import { MensagemDeSucesso } from "@/components/mensagem-de-sucesso"
 import { MensagemDeErro } from "@/components/tela-de-acesso"
@@ -50,8 +50,13 @@ export function ItensParaSeparar({
   const [estado, setEstado] = useState<EstadoPedido>(VAZIO)
   const [enviando, iniciar] = useTransition()
   const [faltaAberta, setFaltaAberta] = useState<number | null>(null)
+  // A marca aparece na hora; o servidor confirma depois (e desfaz se recusar).
+  const [marcados, marcarNaTela] = useOptimistic(
+    new Map(itens.map((i) => [i.id, i.separado])),
+    (atual: Map<number, boolean>, [id, valor]: [number, boolean]) => new Map(atual).set(id, valor),
+  )
   const separando = situacao === "pago"
-  const resolvidos = itens.filter((i) => i.separado || i.faltou).length
+  const resolvidos = itens.filter((i) => marcados.get(i.id) || i.faltou).length
   const tudoPronto = resolvidos === itens.length
   const agir = (f: () => Promise<EstadoPedido>) => iniciar(async () => setEstado(await f()))
 
@@ -72,23 +77,28 @@ export function ItensParaSeparar({
         {itens.map((item) => (
           <li
             key={item.id}
-            className={`flex flex-col gap-3 rounded-[20px] p-3 ${item.separado ? "bg-rosa-confeito/60" : item.faltou ? "bg-nevoa" : "bg-white"}`}
+            className={`flex flex-col gap-3 rounded-[20px] p-3 ${marcados.get(item.id) ? "bg-rosa-confeito/60" : item.faltou ? "bg-nevoa" : "bg-white"}`}
           >
             <div className="flex items-center gap-3">
               {separando && !item.faltou ? (
-                <label className="grid size-11 shrink-0 cursor-pointer place-items-center">
+                <span className="relative grid size-11 shrink-0 place-items-center">
                   <input
                     type="checkbox"
                     aria-label={`Separado: ${item.nome}`}
-                    checked={item.separado}
-                    disabled={enviando}
-                    onChange={(e) => agir(() => marcarSeparado(pedido, item.id, e.target.checked))}
-                    className="peer sr-only"
+                    checked={marcados.get(item.id) ?? false}
+                    onChange={(e) => {
+                      const valor = e.target.checked
+                      iniciar(async () => {
+                        marcarNaTela([item.id, valor])
+                        setEstado(await marcarSeparado(pedido, item.id, valor))
+                      })
+                    }}
+                    className="size-8 cursor-pointer appearance-none rounded-[10px] border-2 border-border bg-white outline-none checked:border-magenta checked:bg-magenta focus-visible:ring-4 focus-visible:ring-magenta/30"
                   />
-                  <span className="grid size-8 place-items-center rounded-[10px] border-2 border-border bg-white peer-checked:border-magenta peer-checked:bg-magenta peer-focus-visible:ring-4 peer-focus-visible:ring-magenta/30">
-                    {item.separado ? <Check aria-hidden className="size-5 text-white" strokeWidth={3} /> : null}
-                  </span>
-                </label>
+                  {marcados.get(item.id) ? (
+                    <Check aria-hidden className="pointer-events-none absolute size-5 text-white" strokeWidth={3} />
+                  ) : null}
+                </span>
               ) : null}
               <div className="size-14 shrink-0 overflow-hidden rounded-[14px] bg-lilas">
                 {item.foto ? (

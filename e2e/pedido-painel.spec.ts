@@ -67,7 +67,8 @@ test("a funcionária separa, avisa o cliente e entrega no balcão", async ({ pag
   await page.getByRole("button", { name: "Entregar" }).click()
   await expect(page.getByText("o nome de quem vai retirar: Ana Teste")).toBeVisible()
   await page.getByRole("button", { name: "Confirmar entrega" }).click()
-  await expect(page.getByText("Pedido entregue.").filter({ visible: true })).toBeVisible()
+  // A mensagem some com o botão (o pedido mudou de situação): confere a situação nova.
+  await expect(page.getByText("Retirado", { exact: true }).filter({ visible: true })).toBeVisible()
   await page.goto("/pedidos?aba=retirados")
   await expect(page.getByRole("table", { name: "Pedidos" })).toContainText(`nº ${pedido.numero}`)
 })
@@ -103,7 +104,6 @@ test("cancelar e devolver pede o motivo, devolve o dinheiro e o estoque", async 
   await expect(page.getByText("Informe o motivo do cancelamento.").filter({ visible: true })).toBeVisible()
   await page.getByLabel("Motivo").fill("O cliente desistiu")
   await page.getByRole("button", { name: /^Cancelar e devolver R\$\s24,90$/ }).click()
-  await expect(page.getByText("Pedido cancelado.").filter({ visible: true })).toBeVisible()
   await expect(page.getByText("Cancelado", { exact: true }).filter({ visible: true })).toBeVisible()
   expect(await saldoDaVariacaoTeste(forminha.variacaoId)).toBe(10)
   const devolucoes = (await (await request.get(`${MERCADO_PAGO_FALSO}/__teste/devolucoes-com-valor`)).json()) as { valor: number | null }[]

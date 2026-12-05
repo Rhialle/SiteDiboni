@@ -13,7 +13,7 @@ O princípio que guia tudo: **um estoque só, compartilhado entre o site e o bal
 |---|---|---|
 | 1. Base | Produtos, estoque (com lote, validade e peso), importação de notas e planilhas, usuários | Em construção: 1.1 a 1.6 prontos (login e usuários, catálogo, estoque, notas de entrada, planilha do catálogo e inventário); falta concluir os critérios de pronto fora do código (banco de produção, catálogo real, notas reais, ensaio de contagem e backup) |
 | 2. Balcão | Vendas no balcão saindo do mesmo estoque; contagem oficial da loja inteira | Em construção: 2.1 (caixa e venda), 2.2 (câmera do celular) e 2.4 (troca) prontas; falta a contagem oficial e o começo do uso (2.3) |
-| 3. Loja online e retirada | Site público, pagamento (Pix e cartão), pedidos e retirada | Em construção: 3.1 (vitrine: página inicial, seções, busca e produto, fora do Google) e 3.2 (sacola e pagamento com Pix ou cartão pelo Mercado Pago, em modo de teste) prontas; faltam pedidos e retirada (3.3) e abrir ao público (3.4) |
+| 3. Loja online e retirada | Site público, pagamento (Pix e cartão), pedidos e retirada | Em construção: 3.1 (vitrine: página inicial, seções, busca e produto, fora do Google) 3.2 (sacola e pagamento com Pix ou cartão pelo Mercado Pago, em modo de teste) e 3.3 (pedidos no painel, retirada, e-mails e acompanhar pedido) prontas; falta abrir ao público (3.4) |
 | 4. Gestão | Painel de vendas, conferência de pagamentos, fornecedores, nota fiscal (NFC-e) | Não iniciada |
 
 Cada fase só começa depois que a anterior estiver pronta e aprovada. A nota fiscal pode vir antes da fase 4 se o contador recomendar; o cadastro já guarda os dados fiscais desde a fase 1.
