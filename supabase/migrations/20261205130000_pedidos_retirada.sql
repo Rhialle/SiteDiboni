@@ -2,6 +2,20 @@
 -- e cancelar e devolver (administrador); histórico; devoluções parciais; fila de e-mails; procurar
 -- pedido. O banco decide e põe na fila; o servidor manda os e-mails e as devoluções.
 
+-- A regra da 3.2 "pago_em só na situação pago" passa a valer para todas as situações depois do pagamento.
+do $$
+declare
+  v_nome text;
+begin
+  select conname into v_nome from pg_constraint
+  where conrelid = 'public.pedidos'::regclass and contype = 'c' and pg_get_constraintdef(oid) like '%pago_em IS NOT NULL%';
+  execute format('alter table public.pedidos drop constraint %I', v_nome);
+end;
+$$;
+alter table public.pedidos add constraint pedidos_pago_em check (
+  (situacao not in ('pago', 'pronto', 'retirado', 'cancelado') or pago_em is not null)
+  and (situacao <> 'aguardando_pagamento' or pago_em is null));
+
 alter table public.pedidos
   add column pronto_em timestamptz,
   add column pronto_por uuid,
